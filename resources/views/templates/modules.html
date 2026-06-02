@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+    <!-- [Head] start -->
+
+    <head>
+        <!-- [Google Font] Family -->
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap"
+            id="main-font-link"
+        />
+        <!-- [Tabler Icons] https://tablericons.com -->
+        <link rel="stylesheet" href="fonts/tabler-icons.min.css" />
+        <!-- [Feather Icons] https://feathericons.com -->
+        <link rel="stylesheet" href="fonts/feather.css" />
+        <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+        <link rel="stylesheet" href="fonts/fontawesome.css" />
+        <!-- [Material Icons] https://fonts.google.com/icons -->
+        <link rel="stylesheet" href="fonts/material.css" />
+        <!-- [Template CSS Files] -->
+        <link rel="stylesheet" href="css/style.css" id="main-style-link" />
+        <link rel="stylesheet" href="css/style-preset.css" />
+        <link
+            href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-borderless@11.3.0/dist/borderless.css"
+            rel="stylesheet"
+        />
+        <!-- Styles -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css"
+        />
+        <!-- Or for RTL support -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.rtl.min.css"
+        />
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+        <style>
+            a {
+                color: #0d6efd;
+                text-decoration: none !important;
+            }
+        </style>
+        <title>Data Modules | LMS Mutji</title>
+    </head>
+    <!-- [Head] end -->
+    <!-- [Body] Start -->
+
+    <body>
+        <!-- [ Pre-loader ] start -->
+        <div class="loader-bg">
+            <div class="loader-track">
+                <div class="loader-fill"></div>
+            </div>
+        </div>
+        <!-- [ Pre-loader ] End -->
+
+        <!-- [ Sidebar Menu ] start -->
+        <nav class="pc-sidebar">
+            <div class="navbar-wrapper">
+                <div class="m-header">
+                    <a
+                        href="https://prass.test.test"
+                        class="b-brand text-primary"
+                    >
+                        <!-- ========   Change your logo from here   ============ -->
+                        LMS Mutji
+                    </a>
+                </div>
+                <div class="navbar-content">
+                    <ul class="pc-navbar">
+                        <li class="pc-item">
+                            <a href="https://prass.test.test" class="pc-link">
+                                <span class="pc-micon"
+                                    ><i class="ti ti-dashboard"></i
+                                ></span>
+                                <span class="pc-mtext">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="pc-item pc-caption">
+                            <label>Seksi Admin</label>
+                            <i class="ti ti-dashboard"></i>
+                        </li>
+
+                        <li class="pc-item pc-hasmenu">
+                            <a href="#!" class="pc-link">
+                                <span class="pc-micon"
+                                    ><i class="ti ti-menu"></i
+                                ></span>
+                                <span class="pc-mtext">Master Data</span
+                                ><span class="pc-arrow"
+                                    ><i data-feather="chevron-right"></i
+                                ></span>
+                            </a>
+                            <ul class="pc-submenu">
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/school"
+                                        >Sekolah</a
+                                    >
+                                </li>
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/admin"
+                                        >Administrator</a
+                                    >
+                                </li>
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/teacher"
+                                        >Guru/Dosen</a
+                                    >
+                                </li>
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/student"
+                                        >Mahasiswa</a
+                                    >
+                                </li>
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/subject"
+                                        >Subject Pembelajaran</a
+                                    >
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!-- [ Sidebar Menu ] end -->
+
+        <!-- [ Header Topbar ] start -->
+        <header class="pc-header">
+            <div class="header-wrapper">
+                <!-- [Mobile Media Block] start -->
+                <div class="me-auto pc-mob-drp">
+                    <ul class="list-unstyled">
+                        <!-- ======= Menu collapse Icon ===== -->
+                        <li class="pc-h-item pc-sidebar-collapse">
+                            <a
+                                href="#"
+                                class="pc-head-link ms-0"
+                                id="sidebar-hide"
+                            >
+                                <i class="ti ti-menu-2"></i>
+                            </a>
+                        </li>
+                        <li class="pc-h-item pc-sidebar-popup">
+                            <a
+                                href="#"
+                                class="pc-head-link ms-0"
+                                id="mobile-collapse"
+                            >
+                                <i class="ti ti-menu-2"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="ms-auto">
+                    <ul class="list-unstyled">
+                        <li class="dropdown pc-h-item header-user-profile">
+                            <a
+                                class="pc-head-link dropdown-toggle arrow-none me-0"
+                                data-bs-toggle="dropdown"
+                                href="#"
+                                role="button"
+                                aria-haspopup="false"
+                                data-bs-auto-close="outside"
+                                aria-expanded="false"
+                            >
+                                <img
+                                    src="images/pmrass.png"
+                                    alt="user-image"
+                                    class="user-avtar"
+                                />
+                                <span>Jarwi Wasita</span>
+                            </a>
+                            <div
+                                class="dropdown-menu dropdown-user-profile dropdown-menu-end pc-h-dropdown"
+                            >
+                                <div class="dropdown-header">
+                                    <div class="d-flex mb-1">
+                                        <div class="flex-shrink-0">
+                                            <img
+                                                src="images/pmrass.png"
+                                                alt="user-image"
+                                                class="user-avtar wid-35"
+                                            />
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-1">Jarwi Wasita</h6>
+                                            <span>admin_1</span>
+                                        </div>
+                                        <a
+                                            href="#!"
+                                            class="pc-head-link bg-transparent"
+                                            ><i
+                                                class="ti ti-power text-danger"
+                                            ></i
+                                        ></a>
+                                    </div>
+                                </div>
+                                <div class="tab-content" id="mysrpTabContent">
+                                    <div
+                                        class="tab-pane fade show active"
+                                        id="drp-tab-1"
+                                        role="tabpanel"
+                                        aria-labelledby="drp-t1"
+                                        tabindex="0"
+                                    >
+                                        <a href="#!" class="dropdown-item">
+                                            <i class="ti ti-edit-circle"></i>
+                                            <span>Edit Profile</span>
+                                        </a>
+                                        <a href="#!" class="dropdown-item">
+                                            <i class="ti ti-user"></i>
+                                            <span>View Profile</span>
+                                        </a>
+                                        <a href="#!" class="dropdown-item">
+                                            <i class="ti ti-clipboard-list"></i>
+                                            <span>Social Profile</span>
+                                        </a>
+                                        <a href="#!" class="dropdown-item">
+                                            <i class="ti ti-wallet"></i>
+                                            <span>Billing</span>
+                                        </a>
+                                        <a href="logout" class="dropdown-item">
+                                            <i class="ti ti-power"></i>
+                                            <span>Logout</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+        <!-- [ Header ] end -->
+
+        <!-- [ Main Content ] start -->
+        <div class="pc-container">
+            <div class="pc-content">
+                <!-- [ breadcrumb ] start -->
+                <div class="page-header">
+                    <div class="page-block">
+                        <div class="row align-items-center">
+                            <div class="col-md-12">
+                                <div class="page-header-title">
+                                    <h5 class="m-b-10">Data Modules</h5>
+                                </div>
+                                <ul class="breadcrumb">
+                                    <li class="breadcrumb-item">
+                                        <a href="https://prass.test.test"
+                                            >Home</a
+                                        >
+                                    </li>
+                                    <li class="breadcrumb-item">
+                                        <a href="javascript: void(0)"
+                                            >Data Modules</a
+                                        >
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- [ breadcrumb ] end -->
+                <!-- [ Main Content ] start -->
+                <div class="row">
+                    <div class="container mt-5">
+                        <h3 class="text-center mb-4">Data Modules</h3>
+
+                        <!-- Filter, Sorting, Pagination -->
+                        <div class="d-flex justify-content-between mb-3">
+                            <form action="master/student" method="get">
+                                <input
+                                    type="text"
+                                    name="search"
+                                    id="search-input"
+                                    class="form-control"
+                                    placeholder="Find Modules..."
+                                />
+                            </form>
+                            <button
+                                class="btn btn-primary"
+                                data-bs-toggle="modal"
+                                data-bs-target="#addModal"
+                            >
+                                Add Modules
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Title</th>
+                                        <th>Order ID</th>
+                                        <th>Content type</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="guru-table-body">
+                                    <tr>
+                                        <td>MDL001</td>
+                                        <td>Ayam</td>
+                                        <td>1</td>
+                                        <td>thread</td>
+                                        <td>
+                                            <button
+                                                class="btn btn-info btn-sm"
+                                                id="preview-btn"
+                                                disabled
+                                            >
+                                                <i class="fas fa-eye"></i>
+                                                Preview
+                                            </button>
+                                            <button
+                                                class="btn btn-warning btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editModal"
+                                                onclick="editMurid(7, 'Rafi Agustina', 'siswa_1_1', 'Rafi', 'Agustina', 'sihombing.titin@gmail.com', '0389 1733 518', 'Ki. Bara Tambar No. 156, Tidore Kepulauan 53786, NTB', 'male', '624103', '1')"
+                                            >
+                                                <i
+                                                    class="fas fa-pencil-alt"
+                                                ></i>
+                                                Edit
+                                            </button>
+                                            <button
+                                                class="btn btn-danger btn-sm"
+                                                onclick="confirmDelete(7)"
+                                            >
+                                                <i class="fas fa-trash"></i>
+                                                Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>MDL002</td>
+                                        <td>Sapi</td>
+                                        <td>2</td>
+                                        <td>conversation</td>
+                                        <td>
+                                            <button
+                                                class="btn btn-info btn-sm"
+                                                id="preview-btn"
+                                            >
+                                                <i class="fas fa-eye"></i>
+                                                Preview
+                                            </button>
+                                            <button
+                                                class="btn btn-warning btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editModal"
+                                                onclick="editMurid(8, 'Devi Permata', 'siswa_1_2', 'Devi', 'Permata', 'umi31@yahoo.com', '0841 127 132', 'Psr. Sumpah Pemuda No. 126, Surabaya 32103, Jateng', 'female', '288308', '1')"
+                                            >
+                                                <i
+                                                    class="fas fa-pencil-alt"
+                                                ></i>
+                                                Edit
+                                            </button>
+                                            <button
+                                                class="btn btn-danger btn-sm"
+                                                onclick="confirmDelete(8)"
+                                            >
+                                                <i class="fas fa-trash"></i>
+                                                Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>MDL003</td>
+                                        <td>Kuda</td>
+                                        <td>3</td>
+                                        <td>videos</td>
+                                        <td>
+                                            <button
+                                                class="btn btn-info btn-sm"
+                                                id="preview-btn"
+                                                disabled
+                                            >
+                                                <i class="fas fa-eye"></i>
+                                                Preview
+                                            </button>
+                                            <button
+                                                class="btn btn-warning btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editModal"
+                                                onclick="editMurid(9, 'Ibrani Pertiwi', 'siswa_1_3', 'Ibrani', 'Pertiwi', 'mandala.elvin@yahoo.co.id', '(+62) 387 4940 942', 'Psr. Ters. Buah Batu No. 191, Pagar Alam 86719, Pabar', 'male', '228084', '1')"
+                                            >
+                                                <i
+                                                    class="fas fa-pencil-alt"
+                                                ></i>
+                                                Edit
+                                            </button>
+                                            <button
+                                                class="btn btn-danger btn-sm"
+                                                onclick="confirmDelete(9)"
+                                            >
+                                                <i class="fas fa-trash"></i>
+                                                Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <nav
+                            class="d-flex justify-items-center justify-content-between"
+                        >
+                            <div
+                                class="d-flex justify-content-between flex-fill d-sm-none"
+                            >
+                                <ul class="pagination">
+                                    <li
+                                        class="page-item disabled"
+                                        aria-disabled="true"
+                                    >
+                                        <span class="page-link"
+                                            >pagination.previous</span
+                                        >
+                                    </li>
+
+                                    <li class="page-item">
+                                        <a
+                                            class="page-link"
+                                            href="master/student?page=2"
+                                            rel="next"
+                                            >pagination.next</a
+                                        >
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div
+                                class="d-none flex-sm-fill d-sm-flex align-items-sm-center justify-content-sm-between"
+                            >
+                                <div>
+                                    <p class="small text-muted">
+                                        Showing
+                                        <span class="fw-semibold">1</span>
+                                        to
+                                        <span class="fw-semibold">10</span>
+                                        of
+                                        <span class="fw-semibold">25</span>
+                                        results
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <ul class="pagination">
+                                        <li
+                                            class="page-item disabled"
+                                            aria-disabled="true"
+                                            aria-label="pagination.previous"
+                                        >
+                                            <span
+                                                class="page-link"
+                                                aria-hidden="true"
+                                                >&lsaquo;</span
+                                            >
+                                        </li>
+
+                                        <li
+                                            class="page-item active"
+                                            aria-current="page"
+                                        >
+                                            <span class="page-link">1</span>
+                                        </li>
+                                        <li class="page-item">
+                                            <a
+                                                class="page-link"
+                                                href="master/student?page=2"
+                                                >2</a
+                                            >
+                                        </li>
+                                        <li class="page-item">
+                                            <a
+                                                class="page-link"
+                                                href="master/student?page=3"
+                                                >3</a
+                                            >
+                                        </li>
+
+                                        <li class="page-item">
+                                            <a
+                                                class="page-link"
+                                                href="master/student?page=2"
+                                                rel="next"
+                                                aria-label="pagination.next"
+                                                >&rsaquo;</a
+                                            >
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </nav>
+                    </div>
+
+                    <!-- Edit Modal -->
+                    <div
+                        class="modal fade"
+                        id="editModal"
+                        tabindex="-1"
+                        aria-labelledby="editModalLabel"
+                        aria-hidden="true"
+                    >
+                        <div
+                            class="modal-dialog modal-lg modal-dialog-centered"
+                        >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5
+                                        class="modal-title"
+                                        id="registrationModalLabel"
+                                    >
+                                        Edit Student 📝
+                                    </h5>
+                                    <button
+                                        type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close"
+                                    ></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form
+                                        id="registrationFormEdit"
+                                        action="master/student/add"
+                                        method="post"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="_token"
+                                            value="GUF14fWMiLZDfa2Boyh1IVfSt5X5NBSOkzFniwBn"
+                                            autocomplete="off"
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="id"
+                                            id="edit-id"
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="name"
+                                            id="edit-name"
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="access_id"
+                                            value="3"
+                                        />
+                                        <div class="container-fluid">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="firstname-edit"
+                                                            class="form-label"
+                                                            >First Name</label
+                                                        >
+                                                        <input
+                                                            type="text"
+                                                            class="form-control"
+                                                            name="firstname"
+                                                            id="firstname-edit"
+                                                            placeholder="Insert First Name"
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="username-edit"
+                                                            class="form-label"
+                                                            >Username</label
+                                                        >
+                                                        <div
+                                                            class="input-group"
+                                                        >
+                                                            <span
+                                                                class="input-group-text"
+                                                                >👤</span
+                                                            >
+                                                            <input
+                                                                type="text"
+                                                                class="form-control"
+                                                                name="username"
+                                                                id="edit-username"
+                                                                placeholder="Insert Username"
+                                                                required
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="email-edit"
+                                                            class="form-label"
+                                                            >Email</label
+                                                        >
+                                                        <div
+                                                            class="input-group"
+                                                        >
+                                                            <span
+                                                                class="input-group-text"
+                                                                >✉️</span
+                                                            >
+                                                            <input
+                                                                type="email"
+                                                                class="form-control"
+                                                                name="email"
+                                                                id="email-edit"
+                                                                placeholder="Insert Email"
+                                                                required
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label
+                                                            class="form-label"
+                                                            >Gender</label
+                                                        >
+                                                        <div class="d-flex">
+                                                            <div
+                                                                class="form-check me-3"
+                                                            >
+                                                                <input
+                                                                    class="form-check-input"
+                                                                    type="radio"
+                                                                    name="gender"
+                                                                    id="male-edit"
+                                                                    value="male"
+                                                                    checked
+                                                                />
+                                                                <label
+                                                                    class="form-check-label"
+                                                                    for="male-edit"
+                                                                    >Male</label
+                                                                >
+                                                            </div>
+                                                            <div
+                                                                class="form-check me-3"
+                                                            >
+                                                                <input
+                                                                    class="form-check-input"
+                                                                    type="radio"
+                                                                    name="gender"
+                                                                    id="female-edit"
+                                                                    value="female"
+                                                                />
+                                                                <label
+                                                                    class="form-check-label"
+                                                                    for="female-edit"
+                                                                    >Female</label
+                                                                >
+                                                            </div>
+                                                            <div
+                                                                class="form-check"
+                                                            >
+                                                                <input
+                                                                    class="form-check-input"
+                                                                    type="radio"
+                                                                    name="gender"
+                                                                    id="mechanics-edit"
+                                                                    value="mechanics"
+                                                                />
+                                                                <label
+                                                                    class="form-check-label"
+                                                                    for="mechanics-edit"
+                                                                    >Mechanics</label
+                                                                >
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="lastname-edit"
+                                                            class="form-label"
+                                                            >Last Name</label
+                                                        >
+                                                        <input
+                                                            type="text"
+                                                            class="form-control"
+                                                            name="lastname"
+                                                            id="lastname-edit"
+                                                            placeholder="Insert Last Name"
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="password-edit"
+                                                            class="form-label"
+                                                            >Password</label
+                                                        >
+                                                        <input
+                                                            type="password"
+                                                            class="form-control"
+                                                            id="password-edit"
+                                                            placeholder="Insert Password"
+                                                            name="password"
+                                                        />
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="contact-edit"
+                                                            class="form-label"
+                                                            >Contact</label
+                                                        >
+                                                        <input
+                                                            type="text"
+                                                            class="form-control"
+                                                            id="contact-edit"
+                                                            placeholder="Insert Contact Number"
+                                                            name="contact"
+                                                        />
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="pin-edit"
+                                                            class="form-label"
+                                                            >Registration
+                                                            Number</label
+                                                        >
+                                                        <input
+                                                            type="text"
+                                                            class="form-control"
+                                                            id="pin-edit"
+                                                            placeholder="Insert Personal Registration Number"
+                                                            name="pin"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12">
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="school-id-edit"
+                                                            class="form-label"
+                                                            >Schools</label
+                                                        >
+                                                        <select
+                                                            class="form-select"
+                                                            id="school-id-edit"
+                                                            name="school_id"
+                                                            required
+                                                        >
+                                                            <option
+                                                                selected
+                                                                disabled
+                                                                value=""
+                                                            >
+                                                                Choice...
+                                                            </option>
+                                                            <option value="1">
+                                                                UD Nababan
+                                                                Puspasari
+                                                            </option>
+                                                            <option value="2">
+                                                                PD Napitupulu
+                                                            </option>
+                                                            <option value="3">
+                                                                PT Mulyani
+                                                            </option>
+                                                            <option value="4">
+                                                                Perum Wasita
+                                                            </option>
+                                                            <option value="5">
+                                                                Yayasan
+                                                                Kuswandari
+                                                                Pertiwi
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="address-edit"
+                                                            class="form-label"
+                                                            >Address</label
+                                                        >
+                                                        <textarea
+                                                            class="form-control"
+                                                            id="address-edit"
+                                                            rows="3"
+                                                            placeholder="Insert Address"
+                                                            name="address"
+                                                        ></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal"
+                                    >
+                                        Close
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        class="btn btn-primary"
+                                        id="registrationFormAddButton"
+                                    >
+                                        Submit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Modal -->
+                    <div
+                        class="modal fade"
+                        id="addModal"
+                        tabindex="-1"
+                        aria-labelledby="addModalLabel"
+                        aria-hidden="true"
+                    >
+                        <div
+                            class="modal-dialog modal-lg modal-dialog-centered"
+                        >
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5
+                                        class="modal-title"
+                                        id="ModulesModalLabel"
+                                    >
+                                        Add Modules 📝
+                                    </h5>
+                                    <button
+                                        type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close"
+                                    ></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form
+                                        id="ModulesFormAdd"
+                                        action="#"
+                                        method="post"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="_token"
+                                            value="GUF14fWMiLZDfa2Boyh1IVfSt5X5NBSOkzFniwBn"
+                                            autocomplete="off"
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="access_id"
+                                            value="3"
+                                        />
+                                        <div class="container-fluid">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="title-add"
+                                                            class="form-label"
+                                                            >Title</label
+                                                        >
+                                                        <input
+                                                            type="text"
+                                                            class="form-control"
+                                                            name="title"
+                                                            id="title-add"
+                                                            placeholder="Insert Title"
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="order_id"
+                                                            class="form-label"
+                                                            >Order ID</label
+                                                        >
+                                                        <input
+                                                            type="number"
+                                                            name="order_id"
+                                                            id="order_id"
+                                                            class="form-control"
+                                                            min="1"
+                                                            max="3"
+                                                        />
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label
+                                                            for="content-add"
+                                                            class="form-label"
+                                                            >Content type</label
+                                                        >
+                                                        <select
+                                                            name="content_type"
+                                                            id="content-add"
+                                                            class="form-select"
+                                                        >
+                                                            <option
+                                                                value="thread"
+                                                            >
+                                                                Thread
+                                                            </option>
+                                                            <option
+                                                                value="conversation"
+                                                            >
+                                                                Conversation
+                                                            </option>
+                                                            <option
+                                                                value="video"
+                                                            >
+                                                                Video
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal"
+                                    >
+                                        Close
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        class="btn btn-primary"
+                                        id="ModulesAddButton"
+                                    >
+                                        Submit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- [ Main Content ] end -->
+        <footer class="pc-footer">
+            <div class="footer-wrapper container-fluid">
+                <div class="row">
+                    <div class="col-sm my-1">
+                        <p class="m-0">
+                            LMS MUTJI &#9829; crafted by Team
+                            <a href="https://mutjiverse.com" target="_blank"
+                                >Mutjiverse</a
+                            >
+                        </p>
+                    </div>
+                    <div class="col-auto my-1">
+                        <ul class="list-inline footer-link mb-0">
+                            <li class="list-inline-item">
+                                <a href="https://prass.test.test">Dashboard</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- [Page Specific JS] start -->
+        <!-- <script src="js/pages/dashboard-default.js"></script> -->
+        <!-- [Page Specific JS] end -->
+        <!-- Required Js -->
+        <script src="js/plugins/popper.min.js"></script>
+        <script src="js/plugins/simplebar.min.js"></script>
+        <script src="js/plugins/bootstrap.min.js"></script>
+        <script src="js/fonts/custom-font.js"></script>
+        <script src="js/pcoded.js"></script>
+        <script src="js/plugins/feather.min.js"></script>
+        <script>
+            if (
+                window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+            ) {
+                dark_layout = "true";
+            } else {
+                dark_layout = "false";
+            }
+            layout_change_default();
+            if (dark_layout == "true") {
+                layout_change("dark");
+            } else {
+                layout_change("light");
+            }
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.3.0/dist/sweetalert2.all.min.js"></script>
+        <!-- Scripts -->
+        <!-- <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.0/dist/jquery.slim.min.js"></script> -->
+        <!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script> -->
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+        <script>
+            function confirmDelete(id) {
+                Swal.fire({
+                    title: "Apakah Anda yakin?",
+                    text: "Data ini akan dihapus permanen!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#d33",
+                    cancelButtonColor: "#3085d6",
+                    confirmButtonText: "Hapus",
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = "master/student/delete/" + id;
+                    } else {
+                        Swal.fire(
+                            "Batal!",
+                            "Data teacher batal dihapus.",
+                            "error"
+                        );
+                    }
+                });
+            }
+
+            function editMurid(
+                id,
+                name,
+                username,
+                first_name,
+                last_name,
+                email,
+                contacts,
+                address,
+                gender,
+                pin,
+                school_id
+            ) {
+                const form_id = document.getElementById("edit-id");
+                const form_name = document.getElementById("edit-name");
+                const form_username = document.getElementById("edit-username");
+                const form_firstname =
+                    document.getElementById("firstname-edit");
+                const form_lastname = document.getElementById("lastname-edit");
+                const form_email = document.getElementById("email-edit");
+                const form_contact = document.getElementById("contact-edit");
+                const form_address = document.getElementById("address-edit");
+                const form_gender_male = document.getElementById("male-edit");
+                const form_gender_female =
+                    document.getElementById("female-edit");
+                const form_gender_mechanics =
+                    document.getElementById("mechanics-edit");
+                const form_pin = document.getElementById("pin-edit");
+                const form_school = document.getElementById("school-id-edit");
+
+                form_id.value = id;
+                form_name.value = name;
+                form_username.value = username;
+                form_firstname.value = first_name;
+                form_lastname.value = last_name;
+                form_email.value = email;
+                form_contact.value = contacts;
+                form_address.value = address;
+                form_pin.value = pin;
+                form_school.value = school_id;
+                switch (gender) {
+                    case "male":
+                        form_gender_male.checked = true;
+                        break;
+                    case "female":
+                        form_gender_female.checked = true;
+                        break;
+                    case "mechanics":
+                        form_gender_mechanics.checked = true;
+                        break;
+                }
+            }
+        </script>
+        <script>
+            $("#school-id-add").select2({
+                theme: "bootstrap-5",
+                dropdownParent: $("#addModal"),
+            });
+            $("#school-id-edit").select2({
+                theme: "bootstrap-5",
+                dropdownParent: $("#editModal"),
+            });
+        </script>
+        <script>
+            $("#registrationFormAddButton").on("click", function () {
+                $("#registrationFormAdd").submit();
+            });
+            $("#registrationFormEditButton").on("click", function () {
+                $("#registrationFormEdit").submit();
+            });
+        </script>
+    </body>
+    <!-- [Body] end -->
+</html>

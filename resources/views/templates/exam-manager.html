@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+    <!-- [Head] start -->
+
+    <head>
+        <!-- [Google Font] Family -->
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap"
+            id="main-font-link"
+        />
+        <!-- [Tabler Icons] https://tablericons.com -->
+        <link rel="stylesheet" href="fonts/tabler-icons.min.css" />
+        <!-- [Feather Icons] https://feathericons.com -->
+        <link rel="stylesheet" href="fonts/feather.css" />
+        <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+        <link rel="stylesheet" href="fonts/fontawesome.css" />
+        <!-- [Material Icons] https://fonts.google.com/icons -->
+        <link rel="stylesheet" href="fonts/material.css" />
+        <!-- [Template CSS Files] -->
+        <link rel="stylesheet" href="css/style.css" id="main-style-link" />
+        <link rel="stylesheet" href="css/style-preset.css" />
+        <link rel="stylesheet" href="css/plugins/quill.snow.css" />
+        <link
+            href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-borderless@11.3.0/dist/borderless.css"
+            rel="stylesheet"
+        />
+        <!-- Styles -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css"
+        />
+        <!-- Or for RTL support -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.rtl.min.css"
+        />
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+        <style>
+            a {
+                color: #0d6efd;
+                text-decoration: none !important;
+            }
+        </style>
+        <title>Exam Manager | LMS Mutji</title>
+    </head>
+    <!-- [Head] end -->
+    <!-- [Body] Start -->
+
+    <body>
+        <!-- [ Pre-loader ] start -->
+        <div class="loader-bg">
+            <div class="loader-track">
+                <div class="loader-fill"></div>
+            </div>
+        </div>
+        <!-- [ Pre-loader ] End -->
+
+        <!-- [ Sidebar Menu ] start -->
+        <nav class="pc-sidebar">
+            <div class="navbar-wrapper">
+                <div class="m-header">
+                    <a
+                        href="https://prass.test.test"
+                        class="b-brand text-primary"
+                    >
+                        <!-- ========   Change your logo from here   ============ -->
+                        LMS Mutji
+                    </a>
+                </div>
+                <div class="navbar-content">
+                    <ul class="pc-navbar">
+                        <li class="pc-item">
+                            <a href="https://prass.test.test" class="pc-link">
+                                <span class="pc-micon"
+                                    ><i class="ti ti-dashboard"></i
+                                ></span>
+                                <span class="pc-mtext">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="pc-item pc-caption">
+                            <label>Seksi Admin</label>
+                            <i class="ti ti-dashboard"></i>
+                        </li>
+
+                        <li class="pc-item pc-hasmenu">
+                            <a href="#!" class="pc-link">
+                                <span class="pc-micon"
+                                    ><i class="ti ti-menu"></i
+                                ></span>
+                                <span class="pc-mtext">Master Data</span
+                                ><span class="pc-arrow"
+                                    ><i data-feather="chevron-right"></i
+                                ></span>
+                            </a>
+                            <ul class="pc-submenu">
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/school"
+                                        >Sekolah</a
+                                    >
+                                </li>
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/admin"
+                                        >Administrator</a
+                                    >
+                                </li>
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/teacher"
+                                        >Guru/Dosen</a
+                                    >
+                                </li>
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/student"
+                                        >Mahasiswa</a
+                                    >
+                                </li>
+                                <li class="pc-item">
+                                    <a class="pc-link" href="master/subject"
+                                        >Subject Pembelajaran</a
+                                    >
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!-- [ Sidebar Menu ] end -->
+
+        <!-- [ Header Topbar ] start -->
+        <header class="pc-header">
+            <div class="header-wrapper">
+                <!-- [Mobile Media Block] start -->
+                <div class="me-auto pc-mob-drp">
+                    <ul class="list-unstyled">
+                        <!-- ======= Menu collapse Icon ===== -->
+                        <li class="pc-h-item pc-sidebar-collapse">
+                            <a
+                                href="#"
+                                class="pc-head-link ms-0"
+                                id="sidebar-hide"
+                            >
+                                <i class="ti ti-menu-2"></i>
+                            </a>
+                        </li>
+                        <li class="pc-h-item pc-sidebar-popup">
+                            <a
+                                href="#"
+                                class="pc-head-link ms-0"
+                                id="mobile-collapse"
+                            >
+                                <i class="ti ti-menu-2"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="ms-auto">
+                    <ul class="list-unstyled">
+                        <li class="dropdown pc-h-item header-user-profile">
+                            <a
+                                class="pc-head-link dropdown-toggle arrow-none me-0"
+                                data-bs-toggle="dropdown"
+                                href="#"
+                                role="button"
+                                aria-haspopup="false"
+                                data-bs-auto-close="outside"
+                                aria-expanded="false"
+                            >
+                                <img
+                                    src="images/pmrass.png"
+                                    alt="user-image"
+                                    class="user-avtar"
+                                />
+                                <span>Jarwi Wasita</span>
+                            </a>
+                            <div
+                                class="dropdown-menu dropdown-user-profile dropdown-menu-end pc-h-dropdown"
+                            >
+                                <div class="dropdown-header">
+                                    <div class="d-flex mb-1">
+                                        <div class="flex-shrink-0">
+                                            <img
+                                                src="images/pmrass.png"
+                                                alt="user-image"
+                                                class="user-avtar wid-35"
+                                            />
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-1">Jarwi Wasita</h6>
+                                            <span>admin_1</span>
+                                        </div>
+                                        <a
+                                            href="#!"
+                                            class="pc-head-link bg-transparent"
+                                            ><i
+                                                class="ti ti-power text-danger"
+                                            ></i
+                                        ></a>
+                                    </div>
+                                </div>
+                                <div class="tab-content" id="mysrpTabContent">
+                                    <div
+                                        class="tab-pane fade show active"
+                                        id="drp-tab-1"
+                                        role="tabpanel"
+                                        aria-labelledby="drp-t1"
+                                        tabindex="0"
+                                    >
+                                        <a href="#!" class="dropdown-item">
+                                            <i class="ti ti-edit-circle"></i>
+                                            <span>Edit Profile</span>
+                                        </a>
+                                        <a href="#!" class="dropdown-item">
+                                            <i class="ti ti-user"></i>
+                                            <span>View Profile</span>
+                                        </a>
+                                        <a href="#!" class="dropdown-item">
+                                            <i class="ti ti-clipboard-list"></i>
+                                            <span>Social Profile</span>
+                                        </a>
+                                        <a href="#!" class="dropdown-item">
+                                            <i class="ti ti-wallet"></i>
+                                            <span>Billing</span>
+                                        </a>
+                                        <a href="logout" class="dropdown-item">
+                                            <i class="ti ti-power"></i>
+                                            <span>Logout</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+        <!-- [ Header ] end -->
+
+        <!-- [ Main Content ] start -->
+        <div class="pc-container">
+            <div class="pc-content">
+                <!-- [ breadcrumb ] start -->
+                <div class="page-header">
+                    <div class="page-block">
+                        <div class="row align-items-center">
+                            <div class="col-md-12">
+                                <div class="page-header-title">
+                                    <h5 class="m-b-10">Exam Manager</h5>
+                                </div>
+                                <ul class="breadcrumb">
+                                    <li class="breadcrumb-item">
+                                        <a href="https://prass.test.test"
+                                            >Home</a
+                                        >
+                                    </li>
+                                    <li class="breadcrumb-item">
+                                        <a href="javascript: void(0)"
+                                            >Exam Manager</a
+                                        >
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- [ breadcrumb ] end -->
+                <!-- [ Main Content ] start -->
+                <div class="container mt-5">
+                    <h3 class="text-center mb-4">Exam Manager</h3>
+                    <div class="row justify-content-center">
+                        <form action="#" method="post">
+                            <div class="mb-3">
+                                <label for="number" class="form-label"
+                                    >Number</label
+                                >
+                                <input
+                                    type="number"
+                                    min="1"
+                                    name="title_thread"
+                                    id="number"
+                                    class="form-control"
+                                />
+                            </div>
+                            <div class="mb-0">
+                                <p class="label-feditor">Question</p>
+                                <div class="feditor"></div>
+                                <input type="hidden" name="question" />
+                            </div>
+                            <hr class="my-5" />
+                            <div class="row mb-3">
+                                <div class="col-9">
+                                    <p class="label-feditor">Option A</p>
+                                </div>
+                                <div class="col-3">
+                                    <div class="row">
+                                        <div class="col-6 text-end">
+                                            <label
+                                                for="point-a"
+                                                class="col-form-label"
+                                                >Point</label
+                                            >
+                                        </div>
+                                        <div class="col-6 ms-auto">
+                                            <input
+                                                type="number"
+                                                min="1"
+                                                name="point"
+                                                id="point-a"
+                                                class="form-control"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-0">
+                                <div class="feditor"></div>
+                                <input type="hidden" name="option_a" />
+                            </div>
+                            <hr class="my-5" />
+                            <div class="mb-3">
+                                <button type="submit" class="btn btn-primary">
+                                    Kirim
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- [ Main Content ] end -->
+        <footer class="pc-footer">
+            <div class="footer-wrapper container-fluid">
+                <div class="row">
+                    <div class="col-sm my-1">
+                        <p class="m-0">
+                            LMS MUTJI &#9829; crafted by Team
+                            <a href="https://mutjiverse.com" target="_blank"
+                                >Mutjiverse</a
+                            >
+                        </p>
+                    </div>
+                    <div class="col-auto my-1">
+                        <ul class="list-inline footer-link mb-0">
+                            <li class="list-inline-item">
+                                <a href="https://prass.test.test">Dashboard</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- [Page Specific JS] start -->
+        <!-- <script src="js/pages/dashboard-default.js"></script> -->
+        <!-- [Page Specific JS] end -->
+        <!-- Required Js -->
+        <script src="js/plugins/popper.min.js"></script>
+        <script src="js/plugins/simplebar.min.js"></script>
+        <script src="js/plugins/bootstrap.min.js"></script>
+        <script src="js/fonts/custom-font.js"></script>
+        <script src="js/pcoded.js"></script>
+        <script src="js/plugins/feather.min.js"></script>
+        <script src="js/plugins/quill.js"></script>
+        <script src="js/form-editor.js"></script>
+        <script>
+            if (
+                window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+            ) {
+                dark_layout = "true";
+            } else {
+                dark_layout = "false";
+            }
+            layout_change_default();
+            if (dark_layout == "true") {
+                layout_change("dark");
+            } else {
+                layout_change("light");
+            }
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.3.0/dist/sweetalert2.all.min.js"></script>
+        <!-- Scripts -->
+        <!-- <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.0/dist/jquery.slim.min.js"></script> -->
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+        <script>
+            function confirmDelete(id) {
+                Swal.fire({
+                    title: "Apakah Anda yakin?",
+                    text: "Data ini akan dihapus permanen!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#d33",
+                    cancelButtonColor: "#3085d6",
+                    confirmButtonText: "Hapus",
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = "master/student/delete/" + id;
+                    } else {
+                        Swal.fire(
+                            "Batal!",
+                            "Data teacher batal dihapus.",
+                            "error"
+                        );
+                    }
+                });
+            }
+
+            function editMurid(
+                id,
+                name,
+                username,
+                first_name,
+                last_name,
+                email,
+                contacts,
+                address,
+                gender,
+                pin,
+                school_id
+            ) {
+                const form_id = document.getElementById("edit-id");
+                const form_name = document.getElementById("edit-name");
+                const form_username = document.getElementById("edit-username");
+                const form_firstname =
+                    document.getElementById("firstname-edit");
+                const form_lastname = document.getElementById("lastname-edit");
+                const form_email = document.getElementById("email-edit");
+                const form_contact = document.getElementById("contact-edit");
+                const form_address = document.getElementById("address-edit");
+                const form_gender_male = document.getElementById("male-edit");
+                const form_gender_female =
+                    document.getElementById("female-edit");
+                const form_gender_mechanics =
+                    document.getElementById("mechanics-edit");
+                const form_pin = document.getElementById("pin-edit");
+                const form_school = document.getElementById("school-id-edit");
+
+                form_id.value = id;
+                form_name.value = name;
+                form_username.value = username;
+                form_firstname.value = first_name;
+                form_lastname.value = last_name;
+                form_email.value = email;
+                form_contact.value = contacts;
+                form_address.value = address;
+                form_pin.value = pin;
+                form_school.value = school_id;
+                switch (gender) {
+                    case "male":
+                        form_gender_male.checked = true;
+                        break;
+                    case "female":
+                        form_gender_female.checked = true;
+                        break;
+                    case "mechanics":
+                        form_gender_mechanics.checked = true;
+                        break;
+                }
+            }
+        </script>
+        <script>
+            $("#school-id-add").select2({
+                theme: "bootstrap-5",
+                dropdownParent: $("#addModal"),
+            });
+            $("#school-id-edit").select2({
+                theme: "bootstrap-5",
+                dropdownParent: $("#editModal"),
+            });
+        </script>
+        <script>
+            $("#registrationFormAddButton").on("click", function () {
+                $("#registrationFormAdd").submit();
+            });
+            $("#registrationFormEditButton").on("click", function () {
+                $("#registrationFormEdit").submit();
+            });
+        </script>
+    </body>
+    <!-- [Body] end -->
+</html>

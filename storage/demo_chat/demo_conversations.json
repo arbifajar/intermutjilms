@@ -1,0 +1,26 @@
+[
+    {
+      "keywords": ["hello", "hi", "good morning", "good afternoon"],
+      "reply": "Hello! Nice to meet you. How can I help you today?"
+    },
+    {
+      "keywords": ["how are you"],
+      "reply": "I am fine, thank you. How are you?"
+    },
+    {
+      "keywords": ["price", "cost", "how much"],
+      "reply": "The price is ten dollars. Would you like to order now?"
+    },
+    {
+      "keywords": ["order", "i want", "i would like"],
+      "reply": "Sure. Please tell me what you would like to order."
+    },
+    {
+      "keywords": ["thank you", "thanks"],
+      "reply": "You are welcome."
+    },
+    {
+      "keywords": ["bye", "goodbye", "see you"],
+      "reply": "Goodbye. Have a nice day. CONVERSATION_END"
+    }
+  ]
