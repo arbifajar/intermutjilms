@@ -9,6 +9,7 @@ use PhpOffice\PhpSpreadsheet\Style\Style;
 use PhpOffice\PhpSpreadsheet\Worksheet\Iterator;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
+/** @deprecated This branch of PhpSpreadsheet is deprecated. Please migrate to release 5 or later ASAP. */
 class Spreadsheet implements JsonSerializable
 {
     // Allowable values for workbook window visilbity
@@ -479,6 +480,11 @@ class Spreadsheet implements JsonSerializable
      */
     public function __construct()
     {
+        static $deprecation_notice = true;
+        if ($deprecation_notice && !(defined('PHPSPREADSHEET_SILENCE_DEPRECATION') && PHPSPREADSHEET_SILENCE_DEPRECATION)) {
+            $deprecation_notice = false;
+            @trigger_error('This branch of PhpSpreadsheet is deprecated. Please migrate to release 5 or later ASAP.', E_USER_DEPRECATED);
+        }
         $this->uniqueID = uniqid('', true);
         $this->calculationEngine = new Calculation($this);
         $this->theme = new Theme();
@@ -1678,5 +1684,26 @@ class Spreadsheet implements JsonSerializable
                 $cellStyleXf->getFont()->setName($minorFontLatin)->setScheme($scheme);
             }
         }
+    }
+
+    /** @var string[] */
+    private $domainWhiteList = [];
+
+    /**
+     * Currently used only by WEBSERVICE function.
+     *
+     * @param string[] $domainWhiteList
+     */
+    public function setDomainWhiteList(array $domainWhiteList): self
+    {
+        $this->domainWhiteList = $domainWhiteList;
+
+        return $this;
+    }
+
+    /** @return string[] */
+    public function getDomainWhiteList(): array
+    {
+        return $this->domainWhiteList;
     }
 }

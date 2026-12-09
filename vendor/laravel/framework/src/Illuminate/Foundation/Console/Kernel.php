@@ -14,6 +14,7 @@ use Illuminate\Contracts\Console\Kernel as KernelContract;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Foundation\CloudBootstrapper;
 use Illuminate\Foundation\Events\Terminating;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -26,9 +27,11 @@ use SplFileInfo;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\Console\Event\ConsoleCommandEvent;
 use Symfony\Component\Console\Event\ConsoleTerminateEvent;
+use Symfony\Component\Console\Output\StreamOutput;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Finder\Finder;
 use Throwable;
+use WeakMap;
 
 class Kernel implements KernelContract
 {
@@ -194,6 +197,8 @@ class Kernel implements KernelContract
 
             $this->bootstrap();
 
+            $output = $this->cloudLogOutput() ?? $output;
+
             return $this->getArtisan()->run($input, $output);
         } catch (Throwable $e) {
             $this->reportException($e);
@@ -202,6 +207,22 @@ class Kernel implements KernelContract
 
             return 1;
         }
+    }
+
+    /**
+     * Get an output that writes to the Laravel Cloud log socket, if the command should log its output there.
+     *
+     * @return \Symfony\Component\Console\Output\StreamOutput|null
+     */
+    protected function cloudLogOutput()
+    {
+        if (! laravel_cloud() || ! ($_SERVER['__LARAVEL_CLOUD_LOG_OUTPUT'] ?? getenv('__LARAVEL_CLOUD_LOG_OUTPUT'))) {
+            return null;
+        }
+
+        $socket = @stream_socket_client(CloudBootstrapper::socket(), timeout: 2);
+
+        return $socket ? new StreamOutput($socket) : null;
     }
 
     /**
@@ -366,15 +387,24 @@ class Kernel implements KernelContract
 
         $namespace = $this->app->getNamespace();
 
-        foreach ($this->findCommands($paths) as $file) {
-            $command = $this->commandClassFromFile($file, $namespace);
+        $possibleCommands = new WeakMap;
 
-            if (is_subclass_of($command, Command::class) &&
-                ! (new ReflectionClass($command))->isAbstract()) {
-                Artisan::starting(function ($artisan) use ($command) {
-                    $artisan->resolve($command);
-                });
-            }
+        $filterCommands = function (SplFileInfo $file) use ($namespace, &$possibleCommands) {
+            $commandClassName = $this->commandClassFromFile($file, $namespace);
+
+            $possibleCommands[$file] = $commandClassName;
+
+            $command = rescue(fn () => new ReflectionClass($commandClassName), null, false);
+
+            return $command instanceof ReflectionClass
+                && $command->isSubClassOf(Command::class)
+                && ! $command->isAbstract();
+        };
+
+        foreach ($this->findCommands($paths)->filter($filterCommands) as $file) {
+            Artisan::starting(function ($artisan) use ($file, $possibleCommands) {
+                $artisan->resolve($possibleCommands[$file]);
+            });
         }
     }
 
@@ -386,7 +416,7 @@ class Kernel implements KernelContract
      */
     protected function findCommands(array $paths)
     {
-        return Finder::create()->in($paths)->notName('*Test.php')->files();
+        return Finder::create()->in($paths)->name('*.php')->files();
     }
 
     /**
@@ -447,6 +477,19 @@ class Kernel implements KernelContract
     public function queue($command, array $parameters = [])
     {
         return QueuedCommand::dispatch(func_get_args());
+    }
+
+    /**
+     * Get the registered command instance with the given name, if any.
+     *
+     * @param  string  $name
+     * @return \Symfony\Component\Console\Command\Command|null
+     */
+    public function findCommand($name)
+    {
+        $artisan = $this->getArtisan();
+
+        return $artisan->has($name) ? $artisan->get($name) : null;
     }
 
     /**

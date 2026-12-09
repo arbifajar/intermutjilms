@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->longText("user_answers")->nullable();
             $table->longText("essay_answer")->nullable();
-            $table->integer("user_points");
+            $table->integer("user_points")->nullable();
             $table->foreignId("questions_id")->constrained()->onDelete("cascade");
             $table->foreignId("user_id")->constrained()->onDelete("cascade");
             $table->timestamps();
