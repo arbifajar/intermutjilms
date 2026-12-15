@@ -27,35 +27,10 @@ use App\Http\Controllers\TestController;
 use App\Http\Requests\StoreScenarioRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Http;
-
-Route::get('/test-gemini-models', function () {
-    $apiKey = config('services.gemini.api_key') ?? env('GEMINI_API_KEY');
-    
-    // Meminta daftar model dari Google
-    $response = Http::get("https://generativelanguage.googleapis.com/v1beta/models?key={$apiKey}");
-    
-    return response()->json($response->json());
-});
-
-Route::get('/debug-openai-env', function () {
-    $key = config('openai.api_key') 
-        ?? config('services.openai.api_key') 
-        ?? env('OPENAI_API_KEY');
-
-    return response()->json([
-        'app_env' => config('app.env'),
-        'app_debug' => config('app.debug'),
-        'openai_key_exists' => !empty($key),
-        'openai_key_prefix' => $key ? substr($key, 0, 12) : null,
-        'openai_key_suffix' => $key ? substr($key, -6) : null,
-        'openai_key_length' => $key ? strlen($key) : 0,
-    ]);
-});
 
 Route::get('/', function () {
     if (Auth::check()) {
-        if (Auth::user()->access_id == 1) { // Admin
+        if (in_array((int) Auth::user()->access_id, [1, 2], true)) {
             return redirect('/dashboard'); // Admin DashboardController
         } elseif (Auth::user()->access_id == 3) { // Siswa
             return redirect('/student/dashboard'); // StudentDashboardController
@@ -64,37 +39,37 @@ Route::get('/', function () {
     return view('auth.login');
 });
 Route::get('/login', [AuthController::class, 'login'])->name('login');
-Route::post('/login', [AuthController::class, 'process'])->name('login.process');
-Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/login', [AuthController::class, 'process'])->middleware('throttle:10,1')->name('login.process');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('role:1,2')->name('dashboard');
     Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile/update', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
-    Route::prefix('master')->group(function () {
+    Route::prefix('master')->middleware('role:1,2')->group(function () {
         Route::prefix('school')->group(function () {
             Route::get('/{id}', [SchoolController::class, 'detail'])->name('master.school.detail');
             Route::get('/', [SchoolController::class, 'index'])->name('master.school.index');
-            Route::get('/delete/{id}', [SchoolController::class, 'delete'])->name('master.school.delete');
+            Route::delete('/delete/{id}', [SchoolController::class, 'delete'])->name('master.school.delete');
             Route::post('/add', [SchoolController::class, 'add'])->name('master.school.add');
         });
-        Route::prefix('admin')->group(function () {
+        Route::prefix('admin')->middleware('role:1')->group(function () {
             Route::get('/', [AdminController::class, 'index'])->name('master.admin.index');
-            Route::get('/delete/{id}', [AdminController::class, 'delete'])->name('master.admin.delete');
+            Route::delete('/delete/{id}', [AdminController::class, 'delete'])->name('master.admin.delete');
             Route::post('/add', [AdminController::class, 'add'])->name('master.admin.add');
         });
-        Route::prefix('teacher')->group(function () {
+        Route::prefix('teacher')->middleware('role:1')->group(function () {
             Route::get('/', [TeacherController::class, 'index'])->name('master.techer.index');
-            Route::get('/delete/{id}', [TeacherController::class, 'delete'])->name('master.techer.delete');
+            Route::delete('/delete/{id}', [TeacherController::class, 'delete'])->name('master.techer.delete');
             Route::post('/add', [TeacherController::class, 'add'])->name('master.techer.add');
         });
         Route::prefix('student')->group(function () {
             Route::get('/export', [StudentController::class, 'export'])->name('master.student.export');
             Route::get('/', [StudentController::class, 'index'])->name('master.student.index');
-            Route::get('/delete/{id}', [StudentController::class, 'delete'])->name('master.student.delete');
+            Route::delete('/delete/{id}', [StudentController::class, 'delete'])->name('master.student.delete');
             Route::post('/add', [StudentController::class, 'add'])->name('master.student.add');
             Route::post('/import', [StudentController::class, 'import'])->name('master.student.import');
         });
-        Route::prefix('avatar')->group(function () {
+        Route::prefix('avatar')->middleware('role:1')->group(function () {
             Route::get('/', [AvatarController::class, 'index'])->name('avatar.index');
             Route::get('/create', [AvatarController::class, 'create'])->name('avatar.create');
             Route::post('/store', [AvatarController::class, 'store'])->name('avatar.store');
@@ -102,18 +77,18 @@ Route::middleware('auth')->group(function () {
             Route::put('/update/{id}', [AvatarController::class, 'update'])->name('avatar.update');
             Route::delete('/delete/{id}', [AvatarController::class, 'destroy'])->name('avatar.destroy');
         });
-        Route::prefix('subject')->group(function () {
+        Route::prefix('subject')->middleware('role:1')->group(function () {
             Route::get('/', [SubjectController::class, 'index'])->name('master.subject.index');
-            Route::get('/delete/{id}', [SubjectController::class, 'delete'])->name('master.subject.delete');
+            Route::delete('/delete/{id}', [SubjectController::class, 'delete'])->name('master.subject.delete');
             Route::post('/add', [SubjectController::class, 'add'])->name('master.subject.add');
             Route::get('/{id}', [ModuleController::class, 'index'])->name('master.subject.detail');
         });
-        Route::prefix('module')->group(function () {
+        Route::prefix('module')->middleware('role:1')->group(function () {
             Route::post('/add', [ModuleController::class, 'add'])->name('master.module.add');
             Route::get('/{id}', [ModuleController::class, 'detail'])->name('master.module.detail');
-            Route::get('/delete/{id}', [ModuleController::class, 'delete'])->name('master.module.delete');
+            Route::delete('/delete/{id}', [ModuleController::class, 'delete'])->name('master.module.delete');
         });
-        Route::prefix('question-bank')->group(function () {
+        Route::prefix('question-bank')->middleware('role:1')->group(function () {
             // List Questions: /master/question-bank/pretest/5
             Route::get('/{type}/{id}', [QuestionBankController::class, 'index']);
             
@@ -127,41 +102,41 @@ Route::middleware('auth')->group(function () {
             Route::post('/save/{type}', [QuestionBankController::class, 'save']);
             
             // Delete Action
-            Route::get('/delete/{id}', [QuestionBankController::class, 'delete']);
+            Route::delete('/delete/{id}', [QuestionBankController::class, 'delete']);
         });
-        Route::prefix('pretest')->group(function () {
+        Route::prefix('pretest')->middleware('role:1')->group(function () {
             Route::post('/add', [PretestController::class, 'add'])->name('master.pretest.add');
-            Route::get('/delete/{id}', [PretestController::class, 'delete'])->name('master.pretest.delete');
+            Route::delete('/delete/{id}', [PretestController::class, 'delete'])->name('master.pretest.delete');
             Route::get('/{id}', [PretestController::class, 'index'])->name('master.pretest.index');
-            Route::get('/question/add', [PretestController::class, 'addQuestionPretest'])->name('master.pretest.question.add');
-            Route::post('/question/add', [PretestController::class, 'postQuestionPretest'])->name('master.pretest.question.post');
-            Route::get('/question/{id}', [PretestController::class, 'editQuestionPretest'])->name('master.pretest.question.edit');
+            Route::get('/question/add', [QuestionBankController::class, 'legacyForm'])->defaults('type', 'pretest')->name('master.pretest.question.add');
+            Route::post('/question/add', [QuestionBankController::class, 'legacySave'])->defaults('type', 'pretest')->name('master.pretest.question.post');
+            Route::get('/question/{id}', [QuestionBankController::class, 'legacyForm'])->defaults('type', 'pretest')->name('master.pretest.question.edit');
         });
-        Route::prefix('posttest')->group(function () {
+        Route::prefix('posttest')->middleware('role:1')->group(function () {
             Route::post('/add', [PosttestController::class, 'add'])->name('master.posttest.add');
-            Route::get('/delete/{id}', [PosttestController::class, 'delete'])->name('master.posttest.delete');
+            Route::delete('/delete/{id}', [PosttestController::class, 'delete'])->name('master.posttest.delete');
             Route::get('/{id}', [PosttestController::class, 'index'])->name('master.posttest.index');
-            Route::get('/question/add', [PosttestController::class, 'addQuestionPosttest'])->name('master.posttest.question.add');
-            Route::post('/question/add', [PosttestController::class, 'postQuestionPosttest'])->name('master.posttest.question.post');
-            Route::get('/question/{id}', [PosttestController::class, 'editQuestionPosttest'])->name('master.posttest.question.edit');
+            Route::get('/question/add', [QuestionBankController::class, 'legacyForm'])->defaults('type', 'posttest')->name('master.posttest.question.add');
+            Route::post('/question/add', [QuestionBankController::class, 'legacySave'])->defaults('type', 'posttest')->name('master.posttest.question.post');
+            Route::get('/question/{id}', [QuestionBankController::class, 'legacyForm'])->defaults('type', 'posttest')->name('master.posttest.question.edit');
         });
-        Route::prefix('exam')->group(function () {
+        Route::prefix('exam')->middleware('role:1')->group(function () {
             Route::post('/add', [ExamController::class, 'add'])->name('master.exam.add');
-            Route::get('/delete/{id}', [ExamController::class, 'delete'])->name('master.exam.delete');
+            Route::delete('/delete/{id}', [ExamController::class, 'delete'])->name('master.exam.delete');
             Route::get('/{id}', [ExamController::class, 'index'])->name('master.exam.index');
-            Route::get('/question/add', [ExamController::class, 'addQuestionExam'])->name('master.exam.question.add');
-            Route::post('/question/add', [ExamController::class, 'postQuestionExam'])->name('master.exam.question.post');
-            Route::get('/question/{id}', [ExamController::class, 'editQuestionExam'])->name('master.exam.question.edit');
+            Route::get('/question/add', [QuestionBankController::class, 'legacyForm'])->defaults('type', 'exam')->name('master.exam.question.add');
+            Route::post('/question/add', [QuestionBankController::class, 'legacySave'])->defaults('type', 'exam')->name('master.exam.question.post');
+            Route::get('/question/{id}', [QuestionBankController::class, 'legacyForm'])->defaults('type', 'exam')->name('master.exam.question.edit');
         });
-        Route::prefix('content')->group(function () {
+        Route::prefix('content')->middleware('role:1')->group(function () {
             Route::post('post', [ContentController::class, 'post'])->name('master.content.post');
         });
-        Route::prefix('question')->group(function () {
+        Route::prefix('question')->middleware('role:1')->group(function () {
             Route::delete('/{id}/delete-image', [QuestionController::class, 'deleteImage']);
             Route::delete('/{id}/delete-audio', [QuestionController::class, 'deleteAudio']);
-            Route::get('/delete/{id}', [QuestionController::class, 'delete'])->name('master.delete.question');
+            Route::delete('/delete/{id}', [QuestionController::class, 'delete'])->name('master.delete.question');
         });
-        Route::prefix('conversation')->group(function () {
+        Route::prefix('conversation')->middleware('role:1')->group(function () {
             Route::prefix('scenario')->group(function () {
                 Route::get('/add/{id}', [TeacherScenarioController::class, 'create'])->name('conversation.scenario.create');
                 Route::get('/edit/{id}', [TeacherScenarioController::class, 'edit'])->name('conversation.scenario.edit');
@@ -175,13 +150,16 @@ Route::middleware('auth')->group(function () {
             });
         });
     });
-    Route::prefix('enrollment')->group(function () {
+    Route::prefix('enrollment')->middleware('role:1')->group(function () {
         Route::get('/', [EnrollmentController::class, 'index'])->name('enrollment.index');
         Route::post('/add', [EnrollmentController::class, 'add'])->name('enrollment.add');
-        Route::get('/delete/{id}', [EnrollmentController::class, 'delete'])->name('enrollment.delete');
+        Route::delete('/delete/{id}', [EnrollmentController::class, 'delete'])->name('enrollment.delete');
         Route::get('/subject/{id}', [EnrollmentController::class, 'subject'])->name('enrollment.subject');
     });
-    Route::prefix('assesment')->group(function () {
+    Route::prefix('assesment')->middleware('role:1,2')->group(function () {
+        Route::post('/answer/{id}/grade', [AssesmentController::class, 'gradeAnswer'])->name('assessment.answer.grade');
+        Route::post('/conversation/{id}/grade', [AssesmentController::class, 'gradeConversation'])->name('assessment.conversation.grade');
+        Route::post('/conversation/{id}/retry', [AssesmentController::class, 'retryConversation'])->middleware('throttle:5,1')->name('assessment.conversation.retry');
         Route::get('/', [AssesmentController::class, 'index']);
         Route::get('/subject/{id}', [AssesmentController::class, 'subject']);
         
@@ -199,16 +177,16 @@ Route::middleware('auth')->group(function () {
         // 3. Download ANALISIS BUTIR SOAL (Excel) - Level Module/Exam
         Route::get('/export/analysis/{type}/{contextId}', [AssesmentController::class, 'exportItemAnalysis']);
     });
-    Route::prefix('student')->group(function () {
+    Route::prefix('student')->middleware('role:3')->group(function () {
         Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('student.dashboard');
         Route::get('/subject', [StudentAreaController::class, 'subject'])->name('student.subject');
         Route::get('/module/{id}/{step?}', [StudentAreaController::class, 'module'])->name('module.step')
         ->where('step', 'pre|content|post');
+        Route::post('/module/{id}/complete-content', [StudentAreaController::class, 'completeContent'])->name('module.complete-content');
         // Route::post('/module/pretest/{id}', [StudentController::class, 'pretest'])->name('module.pretest');
         // Route::post('/module/posttest/{id}', [StudentController::class, 'posttest'])->name('module.posttest');
-        Route::post('/conversation/post', [StudentController::class, 'PostConversation'])->name('conversation.post');
-        Route::get('/conversation/delete/{id}', [StudentController::class, 'DeleteConversation'])->name('conversation.delete');
         Route::get('/result', [StudentResultController::class, 'index'])->name('student.result.index');
+        Route::get('/report/{id}', [StudentResultController::class, 'report'])->name('student.report.download');
         Route::get('/certificate', [StudentResultController::class, 'certificate'])->name('student.certificate.index');
         Route::get('/download/{id}', [StudentResultController::class, 'download'])->name('student.certificate.download');
         // Route::get('/exam/{id}', [StudentController::class, 'exam'])->name('student.exam');
@@ -225,7 +203,7 @@ Route::middleware('auth')->group(function () {
         // Route untuk menyelesaikan ujian
         Route::post('/test/finish', [StudentTestController::class, 'finishTest'])->name('student.test.finish');
     });
-    Route::prefix('conversation')->name('conversation.')->group(function () {
+    Route::prefix('conversation')->name('conversation.')->middleware('role:3')->group(function () {
     
         // 1. Menampilkan Halaman Chat (HTML)
         // URL: /conversation/room/{scenarioId}
@@ -235,11 +213,11 @@ Route::middleware('auth')->group(function () {
         // 2. Memulai Sesi Baru (AJAX) - Ini yang dicari oleh error Anda
         // URL: /conversation/start/{scenarioId}
         Route::post('/start/{scenarioId}', [ConversationController::class, 'startSession'])
-            ->name('start');
+            ->middleware('throttle:15,1')->name('start');
     
         // 3. Mengirim Pesan (AJAX)
         // URL: /conversation/send/{sessionId}
         Route::post('/send/{sessionId}', [ConversationController::class, 'sendChat'])
-            ->name('send');
+            ->middleware('throttle:20,1')->name('send');
     });
 });

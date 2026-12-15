@@ -46,7 +46,7 @@ class AdminController extends Controller
         ]);
 
         if ($request->has('id') && $request->id != "") {
-            $user = User::find($request->id);
+            $user = User::where('access_id', 1)->findOrFail($request->id);
             $message = "Administrator data has been updated.";
         } else {
             $user = new User();
@@ -69,7 +69,8 @@ class AdminController extends Controller
 
     public function delete($id) 
     {
-        $user = User::find($id);
+        abort_if((int) $id === (int) Auth::id(), 403, 'Akun yang sedang digunakan tidak dapat dihapus.');
+        $user = User::where('access_id', 1)->findOrFail($id);
         if ($user) {
             $user->delete();
             return redirect('/master/admin')->with('message', 'Administrator deleted successfully.');

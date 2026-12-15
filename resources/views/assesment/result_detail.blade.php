@@ -1,71 +1,48 @@
 @extends('index')
-@section('title', 'Detail Result')
-
+@section('title', 'Penilaian Siswa')
 @section('content')
-<div class="container mt-4">
-    
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="fw-bold mb-0">{{ $student->name }}</h4>
-            <p class="text-muted">{{ $student->profile->school->name }} | {{ $title }}</p>
-        </div>
-        <a href="{{ url()->previous() }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left me-1"></i> Back to Scoreboard
-        </a>
-    </div>
-
-    <div class="card shadow-sm border-0">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered">
-                    <thead class="table-light">
-                        <tr>
-                            <th width="5%">No</th>
-                            <th width="50%">Question</th>
-                            <th width="30%">Student Answer</th>
-                            <th width="15%" class="text-center">Points</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @php $totalScore = 0; @endphp
-                        @foreach($questions as $index => $q)
-                            @php 
-                                $ans = $answers[$q->id] ?? null; 
-                                $score = $ans->user_points ?? 0;
-                                $totalScore += $score;
-                                
-                                // Logic Text Jawaban (Optional: Anda bisa sesuaikan dengan option_a, option_b, dll)
-                                $answerText = $ans ? ($ans->user_answers ?? 'No Text') : '-';
-                                if($ans && isset($q->type) && $q->type == 1) { // Jika PG
-                                    $opt = 'option_' . $ans->user_answers;
-                                    $answerText = "Option " . strtoupper($ans->user_answers) . ": " . strip_tags($q->$opt);
-                                }
-                            @endphp
-                            <tr>
-                                <td>{{ $index + 1 }}</td>
-                                <td>{!! $q->question !!}</td>
-                                <td>
-                                    @if(!$ans)
-                                        <span class="text-danger fst-italic">Not Answered</span>
-                                    @else
-                                        {!! $answerText !!}
-                                    @endif
-                                </td>
-                                <td class="text-center fw-bold {{ $score > 0 ? 'text-success' : 'text-danger' }}">
-                                    {{ $score }}
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                    <tfoot class="table-light">
-                        <tr>
-                            <td colspan="3" class="text-end fw-bold">TOTAL SCORE</td>
-                            <td class="text-center fw-bold fs-5">{{ $totalScore }}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </div>
-    </div>
+<div class="container py-4">
+<h4>{{ $title }}</h4><p>{{ $student->name }} · {{ $student->profile?->school?->name }}</p>
+@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+@if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+@if($session)
+    <div class="card mb-3"><div class="card-body">
+        <h5>Riwayat percakapan</h5>
+        @foreach($session->messages->sortBy('id') as $message)
+            <p><strong>{{ $message->sender === 'user' ? $student->name : 'Tutor' }}:</strong> {{ $message->message_text }}</p>
+        @endforeach
+        <p>Status nilai: {{ $session->assessment_status }} · {{ data_get($session->assessment, 'score', '—') }}</p>
+        <p>{{ data_get($session->assessment, 'feedback') }}</p>
+        <form method="POST" action="{{ route('assessment.conversation.grade', $session->id) }}">
+            @csrf
+            <label for="conversation-score">Nilai guru (0–100)</label>
+            <input id="conversation-score" name="score" type="number" step="0.01" min="0" max="100" required class="form-control mb-2" value="{{ data_get($session->assessment, 'score') }}">
+            <label for="conversation-feedback">Umpan balik</label>
+            <textarea id="conversation-feedback" name="feedback" required maxlength="2000" class="form-control mb-2">{{ data_get($session->assessment, 'feedback') }}</textarea>
+            <button class="btn btn-primary">Simpan penilaian guru</button>
+        </form>
+        @if($session->assessment_status !== 'graded')
+        <form method="POST" action="{{ route('assessment.conversation.retry', $session->id) }}" class="mt-2">@csrf<button class="btn btn-outline-primary">Coba penilaian AI kembali</button></form>
+        @endif
+    </div></div>
+@endif
+@forelse($questions as $question)
+    @php($answer = $answers->get($question->id))
+    <div class="card mb-3"><div class="card-body">
+        <p>{{ $question->label_type }} · Soal {{ $question->number }}</p>
+        <div>{!! $question->question !!}</div>
+        <p class="mt-3"><strong>Jawaban siswa:</strong> {{ $question->type == 2 ? $answer?->essay_answer : $answer?->user_answers }}</p>
+        <p>Nilai: {{ $answer?->graded_at ? $answer->user_points : 'Belum dinilai / belum dijawab' }} / {{ app(\App\Services\LearningReport::class)->maximum($question) }}</p>
+        @if($question->type == 2 && $answer)
+            <form method="POST" action="{{ route('assessment.answer.grade', $answer->id) }}" class="d-flex flex-wrap gap-2 align-items-end">
+                @csrf
+                <div><label for="score-{{ $answer->id }}">Nilai esai</label><input class="form-control" id="score-{{ $answer->id }}" type="number" name="score" min="0" max="{{ $question->point_essay }}" value="{{ $answer->user_points }}" required></div>
+                <button class="btn btn-primary">Simpan nilai</button>
+            </form>
+        @endif
+    </div></div>
+@empty
+    @unless($session)<p>Belum ada jawaban atau percakapan yang selesai.</p>@endunless
+@endforelse
 </div>
 @endsection

@@ -70,6 +70,7 @@ class User extends Authenticatable
     {
         // Parameter: (ModelTujuan, NamaTabelPivot, FK_ModelIni, FK_ModelTujuan)
         return $this->belongsToMany(Module::class, 'user_moduls', 'user_id', 'module_id')
+                    ->wherePivotNull('deleted_at')->wherePivotNotNull('completed_at')
                     ->withTimestamps(); // Agar created_at di pivot terisi otomatis
     }
 
@@ -80,6 +81,7 @@ class User extends Authenticatable
     public function completed_exams()
     {
         return $this->belongsToMany(Exam::class, 'user_exams', 'user_id', 'exam_id')
+                    ->wherePivotNull('deleted_at')->wherePivotNotNull('completed_at')
                     ->withTimestamps();
     }
 }

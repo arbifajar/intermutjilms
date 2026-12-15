@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ConversationSession extends Model
 {
     protected $guarded = ['id'];
+    protected $casts = ['assessment' => 'array', 'graded_at' => 'datetime'];
 
     public function scenario()
     {

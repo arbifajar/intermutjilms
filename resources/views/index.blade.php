@@ -3,6 +3,7 @@
 <!-- [Head] start -->
 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     @include('components.css')
     @yield('css')
     <title>@yield('title') | LMS Mutji</title>
@@ -133,6 +134,18 @@
     </footer>
 
     @include('components.js')
+    <script>
+    window.submitDelete = function (url) {
+        const form = document.createElement('form');
+        form.method = 'POST'; form.action = url;
+        for (const [name, value] of Object.entries({_token: @json(csrf_token()), _method: 'DELETE'})) {
+            const input = document.createElement('input');
+            input.type = 'hidden'; input.name = name; input.value = value;
+            form.appendChild(input);
+        }
+        document.body.appendChild(form); form.submit();
+    };
+    </script>
     @yield('js')
         
 </body>

@@ -346,7 +346,7 @@
             confirmButtonColor: '#d33',
             confirmButtonText: 'Yes, delete it!'
         }).then((result) => {
-            if (result.isConfirmed) window.location.href = url;
+            if (result.isConfirmed) submitDelete(url);
         });
     }
 </script>

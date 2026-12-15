@@ -31,7 +31,7 @@ class ProfileController extends Controller
         // Validasi
         $request->validate([
             'name' => 'required|string|max:255',
-            'username' => 'required|string|max:255',
+            'username' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('users')->ignore($user->id)],
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             // Profile Validation
             'first_name' => 'required|string|max:255',

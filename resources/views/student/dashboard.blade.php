@@ -86,7 +86,7 @@
                         </div>
                         <div>
                             {{-- Ganti URL ini ke route detail modul siswa nanti --}}
-                            <a href="#" class="btn btn-primary rounded-pill px-4">Resume <i class="fas fa-play ms-1"></i></a>
+                            <a href="{{ route('student.subject') }}" class="btn btn-primary rounded-pill px-4">Resume <i class="fas fa-play ms-1"></i></a>
                         </div>
                     </div>
                 </div>

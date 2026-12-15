@@ -320,7 +320,7 @@
             confirmButtonText: 'Yes, delete it!'
         }).then((result) => {
             if (result.isConfirmed) {
-                window.location.href = "{{url('/master/teacher/delete/')}}/" + id;
+                submitDelete("{{url('/master/teacher/delete/')}}/" + id);
             }
         });
     }

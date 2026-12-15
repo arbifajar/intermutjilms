@@ -13,16 +13,20 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    function logout() {
+    function logout(Request $request) {
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
         return redirect('/login?logout=success');
     }
 
     function process(Request $request) {
+        $request->validate(['username' => 'required|string|max:255', 'password' => 'required|string']);
         $user = User::where('username', $request->username)->first();
         if (isset($user->password)) {
             if (Hash::check($request->password, $user->password)) {
                 Auth::login($user, isset($request->remember));
+                $request->session()->regenerate();
                 return redirect('/');
             } else {
                 return redirect('/login?error=password');

@@ -41,7 +41,7 @@ class Subject extends Model
     public function modules()
     {
         // Kita langsung urutkan berdasarkan order_number agar saat dipanggil sudah rapi
-        return $this->hasMany(Module::class, 'subjects_id')->orderBy('order_id', 'asc');
+        return $this->hasMany(Module::class, 'subjects_id')->orderBy('order_id', 'asc')->orderBy('id');
     }
 
     // Relasi: Satu Subject punya SATU Exam (sesuai deskripsi Anda)

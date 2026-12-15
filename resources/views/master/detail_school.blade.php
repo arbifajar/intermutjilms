@@ -190,7 +190,7 @@
             confirmButtonText: 'Hapus'
         }).then((result) => {
             if (result.isConfirmed) {
-              window.location.href = "{{url('/master/student/delete/')}}/" + id;
+              submitDelete("{{url('/master/student/delete/')}}/" + id);
             } else {
               Swal.fire(
                   'Batal!',

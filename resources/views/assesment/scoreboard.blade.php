@@ -93,16 +93,10 @@
                             </td>
                             <td>{{ $student->profile->school->name ?? '-' }}</td>
                             <td class="text-center">
-                                <h5 class="fw-bold mb-0 text-primary">{{ $student->calculated_score }}</h5>
+                                <h5 class="fw-bold mb-0 text-primary">{{ $student->calculated_score ?? '—' }}</h5>
                             </td>
                             <td class="text-center">
-                                @if($student->calculated_score >= 70) 
-                                    <span class="badge bg-success">Passed</span>
-                                @elseif($student->calculated_score > 0)
-                                    <span class="badge bg-warning">Remedial</span>
-                                @else
-                                    <span class="badge bg-secondary">Not Attempted</span>
-                                @endif
+                                <span class="badge bg-secondary">{{ $student->result_status }}</span>
                             </td>
                             <td class="text-end pe-4">
                                 <div class="btn-group">

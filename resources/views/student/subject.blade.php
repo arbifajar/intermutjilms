@@ -27,7 +27,7 @@
                         <div class="card-body d-flex justify-content-between align-items-center">
                             <div>
                                 <h6 class="fw-bold mb-1">
-                                    {{ $module->name }} 
+                                    {{ $module->title }} 
                                     @if($module->status == 'locked') <i class="bi bi-lock-fill"></i> @endif
                                 </h6>
                                 <small>Status:

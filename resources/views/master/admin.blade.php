@@ -212,7 +212,7 @@
             confirmButtonText: 'Yes, delete it!'
         }).then((result) => {
             if (result.isConfirmed) {
-                window.location.href = "{{url('/master/admin/delete/')}}/" + id;
+                submitDelete("{{url('/master/admin/delete/')}}/" + id);
             }
         });
     }

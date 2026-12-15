@@ -19,7 +19,7 @@
                 </th>
             @endforeach
             
-            <th style="font-weight:bold; border: 1px solid #000000; text-align: center;">Total Score</th>
+            <th style="font-weight:bold; border: 1px solid #000000; text-align: center;">Nilai / 100</th>
         </tr>
     </thead>
 
@@ -33,22 +33,22 @@
                 @php $totalScore = 0; @endphp
                 @foreach($questions as $q)
                     @php 
-                        $score = $student['scores'][$q->id] ?? 0; 
+                        $score = $student['scores'][$q->id] ?? null; 
                         $totalScore += $score;
                     @endphp
                     <td style="text-align: center; border: 1px solid #000000; {{ $score == 0 ? 'background-color: #ffcccc;' : '' }}">
-                        {{ $score }}
+                        {{ $score ?? 'Menunggu' }}
                     </td>
                 @endforeach
 
-                <td style="font-weight:bold; border: 1px solid #000000; text-align: center;">{{ $totalScore }}</td>
+                <td style="font-weight:bold; border: 1px solid #000000; text-align: center;">{{ $student['score'] ?? 'Menunggu' }}</td>
             </tr>
         @endforeach
     </tbody>
 
     <tfoot>
         <tr>
-            <td colspan="3" style="text-align: right; font-weight: bold; border: 1px solid #000000;">Average Score:</td>
+            <td colspan="3" style="text-align: right; font-weight: bold; border: 1px solid #000000;">Rata-rata / 100:</td>
             @foreach($questions as $q)
                 @php
                     $stats = $analytics[$q->id];

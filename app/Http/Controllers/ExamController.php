@@ -17,13 +17,11 @@ class ExamController extends Controller
     }
 
     function add(Request $request) {
-        $test = Exam::find($request->id);
-        if (!isset($test->id)) {
-            $test = new Exam();
-        }
-        $test->module_id = $request->module_id;
-        $test->title = $request->title;
-        $test->save();
+        $data = $request->validate(['title' => 'required|string|max:255', 'subject_id' => 'required|integer|exists:subjects,id']);
+        \App\Models\Subject::findOrFail($data['subject_id']);
+        $test = $request->filled('id') ? Exam::where('subject_id', $data['subject_id'])->findOrFail($request->id)
+            : (Exam::where('subject_id', $data['subject_id'])->first() ?? new Exam());
+        $test->forceFill($data)->save();
 
         return redirect()->back();
         

@@ -2,7 +2,7 @@
 @section('title', 'Exam Running')
 
 @section('content')
-<div class="container py-5">
+<div class="container py-5">@if($errors->any())<div class="alert alert-danger">{{ $errors->first() }} Gunakan tombol Previous untuk melengkapi jawaban yang belum terisi.</div>@endif
     
     {{-- Header Info --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -59,7 +59,7 @@
                                         </div>
                                     </label>
                                     
-                                    <textarea name="answer" id="essay-answer" class="form-control" rows="8" placeholder="Type your answer here or use voice recording...">{{ $savedAnswer->essay_answer ?? '' }}</textarea>
+                                    <textarea name="answer" required maxlength="10000" id="essay-answer" class="form-control" rows="8" placeholder="Type your answer here or use voice recording...">{{ $savedAnswer->essay_answer ?? '' }}</textarea>
                                     
                                     <div id="recording-status" class="text-danger small mt-2 d-none">
                                         <span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
@@ -73,7 +73,7 @@
                                     @foreach(['a','b','c','d','e'] as $opt)
                                         @php $optLabel = "option_" . $opt; @endphp
                                         @if($question->$optLabel)
-                                            <input type="radio" class="btn-check" name="answer" value="{{ $opt }}" id="opt_{{ $opt }}" autocomplete="off"
+                                            <input type="radio" required class="btn-check" name="answer" value="{{ $opt }}" id="opt_{{ $opt }}" autocomplete="off"
                                                 {{ (isset($savedAnswer) && $savedAnswer->user_answers == $opt) ? 'checked' : '' }}>
                                             
                                             <label class="btn btn-outline-secondary text-start p-3 border-2" for="opt_{{ $opt }}">
@@ -137,7 +137,7 @@
         // Konfigurasi
         recognition.continuous = true; // Terus merekam meski ada jeda bicara
         recognition.interimResults = true; // Tampilkan hasil sementara
-        recognition.lang = 'id-ID'; // Set bahasa (bisa diganti en-US sesuai kebutuhan modul)
+        recognition.lang = 'en-US'; // Set bahasa (bisa diganti en-US sesuai kebutuhan modul)
 
         // Event: Saat mulai merekam
         recognition.onstart = function() {

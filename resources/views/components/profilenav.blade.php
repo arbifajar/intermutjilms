@@ -30,7 +30,7 @@
                     <h6 class="mb-1">{{Auth::user()->name}}</h6>
                     <span>{{Auth::user()->username}}</span>
                     </div>
-                    <a href="{{url('/logout')}}" class="pc-head-link bg-transparent"><i class="ti ti-power text-danger"></i></a>
+                    <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="pc-head-link bg-transparent border-0"><i class="ti ti-power text-danger"></i></button></form>
                 </div>
             </div>
             <div class="tab-content" id="mysrpTabContent">
@@ -39,10 +39,10 @@
                     <i class="ti ti-edit-circle"></i>
                     <span>Edit Profile</span>
                     </a>
-                    <a href="{{url('/logout')}}" class="dropdown-item">
+                    <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="dropdown-item border-0">
                     <i class="ti ti-power"></i>
                     <span>Logout</span>
-                    </a>
+                    </button></form>
                 </div>
             </div>
         </div>

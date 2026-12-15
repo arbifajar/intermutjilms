@@ -34,12 +34,15 @@ class TeacherScenarioController extends Controller
     // Method store
     public function store(StoreScenarioRequest $request)
     {
-        // dd($request);
+        $module = Module::where('content', '3')->findOrFail($request->module_id);
+        if (ConversationScenario::where('module_id', $module->id)->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['module_id' => 'Modul ini sudah memiliki konfigurasi percakapan. Edit konfigurasi yang ada.']);
+        }
         ConversationScenario::create([
             'module_id' => $request->module_id,
             'title' => $request->title,
             'situation_description' => $request->situation_description,
-            'max_turn' => $request->max_turn,
+            'max_turn' => $request->max_turn ?? 10,
             
             'bot_role' => $request->ai_role,      // ex: Barista
             'avatar_id' => $request->avatar_id,
@@ -74,9 +77,10 @@ class TeacherScenarioController extends Controller
                             ->findOrFail($id);
 
         $scenario->update([
+            'avatar_id' => $request->avatar_id,
             'title' => $request->title,
             'situation_description' => $request->situation_description,
-            'max_turn' => $request->max_turn,
+            'max_turn' => $request->max_turn ?? 10,
             // Update Data Mentah
             'bot_role' => $request->ai_role,
             // UPDATE INI JUGA

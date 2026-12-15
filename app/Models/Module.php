@@ -21,12 +21,12 @@ class Module extends Model
 
     public function contents()
     {
-        return $this->hasMany(Content::class);
+        return $this->hasMany(Content::class, 'modules_id');
     }
 
     public function videos()
     {
-        return $this->hasMany(Video::class);
+        return $this->hasMany(Video::class, 'modules_id');
     }
     
     public function conversations()
@@ -58,6 +58,6 @@ class Module extends Model
     // Relasi ke User (Siswa yang sudah menyelesaikan modul ini)
     public function completedByUsers()
     {
-        return $this->belongsToMany(User::class, 'user_moduls', 'module_id', 'user_id');
+        return $this->belongsToMany(User::class, 'user_moduls', 'module_id', 'user_id')->wherePivotNull('deleted_at')->wherePivotNotNull('completed_at');
     }
 }

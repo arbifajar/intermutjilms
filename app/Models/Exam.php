@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Exam extends Model
 {
     use SoftDeletes;
-    protected $fillable = ["title", "start_at", "end_at", "subjects_id"];
+    protected $fillable = ["title", "start_at", "end_at", "subject_id"];
 
     public function subject()
     {
@@ -18,7 +18,7 @@ class Exam extends Model
     // Relasi ke User (Siswa yang sudah menyelesaikan ujian ini)
     public function completedByUsers()
     {
-        return $this->belongsToMany(User::class, 'user_exams', 'exam_id', 'user_id');
+        return $this->belongsToMany(User::class, 'user_exams', 'exam_id', 'user_id')->wherePivotNull('deleted_at')->wherePivotNotNull('completed_at');
     }
 
     public function questions() 
@@ -28,7 +28,7 @@ class Exam extends Model
 
     public function status($user_id) {
         $userExam = UserExam::where('user_id', $user_id)->where('exam_id', $this->id)->first();
-        if ($userExam) {
+        if ($userExam?->completed_at) {
             return 1;
         } else {
             return 0;

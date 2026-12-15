@@ -104,6 +104,8 @@
                     <div class="card-body">
                         <div class="mb-3">
                             <label for="keywords" class="form-label fw-bold">Keywords / Short Answer</label>
+                            <label for="point_essay" class="form-label">Nilai maksimal esai</label>
+                            <input type="number" id="point_essay" name="point_essay" min="1" max="1000" value="{{ old('point_essay', $question->point_essay ?? 100) }}" class="form-control mb-3">
                             <textarea name="keywords" id="keywords" rows="6" class="form-control" placeholder="Enter answer keywords or grading criteria here...">@if(isset($question->keywords)){{ $question->keywords }}@endif</textarea>
                             <small class="text-muted">Use commas or new lines to separate multiple keywords.</small>
                         </div>

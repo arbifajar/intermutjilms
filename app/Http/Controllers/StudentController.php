@@ -5,145 +5,73 @@ namespace App\Http\Controllers;
 use App\Exports\StudentExport;
 use App\Imports\StudentImport;
 use App\Models\Profile;
-use App\Models\School;
-use App\Models\User;
+use App\Services\ManagedStudent;
+use App\Services\SchoolAccess;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 
 class StudentController extends Controller
 {
-    // =========================================================================
-    // MASTER DATA MANAGEMENT
-    // =========================================================================
-
-    public function index(Request $request)
+    public function index(Request $request, SchoolAccess $access)
     {
-        $query = User::where('access_id', '3')
-                     ->with(['profile.school'])
-                     ->where('id', '<>', Auth::id());
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('username', 'LIKE', "%{$search}%");
-            });
-        }
-
-        $users = $query->orderBy('created_at', 'desc')->paginate(10);
-        $schools = School::orderBy('name')->get();
-
+        $users = $access->students($request->user())->with('profile.school')
+            ->when($request->filled('search'), fn ($q) => $q->where(fn ($search) => $search
+                ->where('name', 'like', '%'.$request->search.'%')->orWhere('username', 'like', '%'.$request->search.'%')))
+            ->latest()->paginate(10);
+        $schools = $access->schools($request->user())->orderBy('name')->get();
         return view('master.student', compact('users', 'schools'));
     }
 
-    public function add(Request $request)
+    public function add(Request $request, SchoolAccess $access, ManagedStudent $writer)
     {
-        // Validation
-        $request->validate([
-            'firstname' => 'required|string|max:255',
-            'username' => ['required', Rule::unique('users')->ignore($request->id)],
-            'email' => 'required|email',
-            'school_id' => 'required|exists:schools,id',
-            'password' => $request->id ? 'nullable|min:6' : 'required|min:6',
-        ]);
-
-        if ($request->has('id') && $request->id != "") {
-            $user = User::find($request->id);
-            $profile = Profile::where('user_id', $user->id)->first();
-            $message = "Student data has been updated.";
-        } else {
-            $user = new User();
-            $profile = new Profile();
-            $message = "New student has been added.";
-        }
-        
-        // Save User
-        $user->access_id = '3'; // Student Access
-        $user->name = $request->firstname . " " . $request->lastname;
-        $user->username = $request->username;
-        
-        if ($request->filled('password')) {
-            $user->password = Hash::make($request->password);
-        }
-        $user->save();
-
-        // Save Profile
-        $profile->user_id = $user->id;
-        $profile->first_name = $request->firstname;
-        $profile->last_name = $request->lastname;
-        $profile->email = $request->email;
-        $profile->contacts = $request->contact;
-        $profile->address = $request->address;
-        $profile->gender = $request->gender;
-        $profile->pin = $request->pin; // Registration Number
-        $profile->school_id = $request->school_id;
-        $profile->save();
-
-        // Redirect Logic
-        if ($request->has('edit_detail')) {
-            return redirect('/master/school/' . $request->edit_detail)->with('message', $message);
-        }
-        return redirect('/master/student')->with('message', $message);
+        $existing = $request->filled('id') ? $access->authorizeStudent($request->user(), (int) $request->id) : null;
+        $data = $request->validate($writer->rules($existing));
+        $access->authorizeSchool($request->user(), (int) $data['school_id']);
+        DB::transaction(fn () => $writer->save($data, 3, $existing));
+        return redirect($request->has('edit_detail') ? '/master/school/'.$data['school_id'] : '/master/student')->with('message', 'Data siswa disimpan.');
     }
 
-    public function delete($id)
+    public function delete(Request $request, int $id, SchoolAccess $access)
     {
-        $user = User::find($id);
-        if ($user) {
-            $profile = Profile::where('user_id', $id)->first();
-            if ($profile) $profile->delete();
+        $user = $access->authorizeStudent($request->user(), $id);
+        DB::transaction(function () use ($user) {
+            Profile::where('user_id', $user->id)->delete();
             $user->delete();
-            return redirect('/master/student')->with('message', 'Student deleted successfully.');
-        }
-        return redirect('/master/student')->with('error', 'Student not found.');
+        });
+        return redirect('/master/student')->with('message', 'Siswa dihapus.');
     }
-
-    // =========================================================================
-    // IMPORT / EXPORT
-    // =========================================================================
 
     public function export()
     {
-        return Excel::download(new StudentExport, 'students_template.xlsx');
+        return Excel::download(new StudentExport(), 'students_template.xlsx');
     }
 
-    public function import(Request $request)
+    public function import(Request $request, SchoolAccess $access, ManagedStudent $writer)
     {
-        $request->validate([
-            'file' => 'required|mimes:xlsx,xls,csv',
-            'school_id' => 'required|exists:schools,id'
-        ]);
-
-        $import = new StudentImport;
+        $request->validate(['file' => 'required|file|mimes:xlsx,xls,csv|max:5120', 'school_id' => 'required|integer|exists:schools,id']);
+        $access->authorizeSchool($request->user(), $request->integer('school_id'));
+        $import = new StudentImport();
         Excel::import($import, $request->file('file'));
-        
-        $results = $import->data;
-        foreach ($results as $result) {
-            // Check existing user to avoid duplicate error
-            $user = User::firstOrNew(['username' => $result['username']]);
-            
-            if (!$user->exists) {
-                $user->access_id = 3;
-                $user->name = $result['firstname'] . " " . $result['lastname'];
-                $user->password = Hash::make($result['password']);
-                $user->save();
-
-                $profile = new Profile();
-                $profile->user_id = $user->id;
-                $profile->first_name = $result['firstname'];
-                $profile->last_name = $result['lastname'];
-                $profile->email = $result['email'];
-                $profile->contacts = $result['contacts'];
-                $profile->address = $result['address'];
-                $profile->gender = $result['gender'];
-                $profile->pin = $result['studentregistrationnumber'];
-                $profile->school_id = $request->school_id;
-                $profile->save();
-            }
+        $rows = collect($import->data)->map(fn ($row) => [
+            'firstname' => $row['firstname'] ?? null, 'lastname' => $row['lastname'] ?? '',
+            'username' => (string) ($row['username'] ?? ''), 'password' => (string) ($row['password'] ?? ''),
+            'email' => $row['email'] ?? null, 'school_id' => $request->integer('school_id'),
+            'contact' => (string) ($row['contacts'] ?? ''), 'address' => $row['address'] ?? '',
+            'gender' => $row['gender'] ?? 'mechanics', 'pin' => (string) ($row['studentregistrationnumber'] ?? ''),
+        ])->all();
+        $rules = ['rows' => 'required|array|min:1|max:1000'];
+        foreach ($writer->rules() as $field => $rule) {
+            $rules['rows.*.'.$field] = $rule;
         }
-        return redirect('/master/school/' . $request->school_id)->with('message', 'Students imported successfully.');
+        $rules['rows.*.username'][] = 'distinct';
+        Validator::make(['rows' => $rows], $rules)->validate();
+        DB::transaction(function () use ($rows, $writer) {
+            foreach ($rows as $row) {
+                $writer->save($row, 3);
+            }
+        });
+        return redirect('/master/school/'.$request->integer('school_id'))->with('message', count($rows).' siswa berhasil diimpor.');
     }
 }

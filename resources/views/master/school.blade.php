@@ -9,9 +9,9 @@
             <h3 class="fw-bold mb-0">Schools Data</h3>
             <p class="text-muted mb-0">Manage partner schools and their information.</p>
         </div>
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        @if(auth()->user()->access_id == 1)<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
             <i class="fas fa-plus me-2"></i>Add New School
-        </button>
+        </button>@endif
     </div>
 
     <div class="card shadow-sm border-0">
@@ -70,9 +70,9 @@
                                         <i class="fas fa-pen"></i>
                                     </button>
 
-                                    <button class="btn btn-light btn-sm text-danger" onclick="confirmDelete({{$school->id}})" title="Delete">
+                                    @if(auth()->user()->access_id == 1)<button class="btn btn-light btn-sm text-danger" onclick="confirmDelete({{$school->id}})" title="Delete">
                                         <i class="fas fa-trash"></i>
-                                    </button>
+                                    </button>@endif
                                 </div>
                             </td>
                         </tr>
@@ -233,7 +233,7 @@
             confirmButtonText: 'Yes, delete it!'
         }).then((result) => {
             if (result.isConfirmed) {
-                window.location.href = "{{url('/master/school/delete/')}}/" + id;
+                submitDelete("{{url('/master/school/delete/')}}/" + id);
             }
         });
     }

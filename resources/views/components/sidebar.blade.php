@@ -37,49 +37,30 @@
             </ul>
         </li>
 
-        <li class="pc-item pc-hasmenu {{ Request::is('subject*', 'enrollment*', 'assessment*') ? 'active pc-trigger' : '' }}">
+        <li class="pc-item pc-hasmenu {{ Request::is('subject*', 'enrollment*', 'assesment*') ? 'active pc-trigger' : '' }}">
             <a href="#!" class="pc-link">
                 <span class="pc-micon"><i class="fas fa-graduation-cap"></i></span>
                 <span class="pc-mtext">Learning Panel</span>
                 <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
             </a>
-            <ul class="pc-submenu" style="display: {{ Request::is('subject*', 'enrollment*', 'assessment*') ? 'block' : 'none' }};">
+            <ul class="pc-submenu" style="display: {{ Request::is('subject*', 'enrollment*', 'assesment*') ? 'block' : 'none' }};">
                 <li class="pc-item {{ Request::is('master/subject*') ? 'active' : '' }}">
                     <a class="pc-link" href="{{ url('/master/subject') }}">Subjects</a>
                 </li>
                 <li class="pc-item {{ Request::is('enrollment*') ? 'active' : '' }}">
                     <a class="pc-link" href="{{ url('/enrollment') }}">Enrollments</a>
                 </li>
-                <li class="pc-item {{ Request::is('assessment*') ? 'active' : '' }}">
+                <li class="pc-item {{ Request::is('assesment*') ? 'active' : '' }}">
                     <a class="pc-link" href="{{ url('/assesment') }}">Assessments</a>
                 </li>
             </ul>
         </li>
 
     @elseif(Auth::user()->access_id == '2')
-        <li class="pc-item pc-caption">
-            <label>Instructor Panel</label>
-        </li>
-
-        <li class="pc-item pc-hasmenu {{ Request::is('administration*') ? 'active pc-trigger' : '' }}">
-            <a href="#!" class="pc-link">
-                <span class="pc-micon"><i class="fas fa-chalkboard-teacher"></i></span>
-                <span class="pc-mtext">Administration</span>
-                <span class="pc-arrow"><i data-feather="chevron-right"></i></span>
-            </a>
-            <ul class="pc-submenu" style="display: {{ Request::is('administration*') ? 'block' : 'none' }};">
-                <li class="pc-item {{ Request::is('administration/penilaian*') ? 'active' : '' }}">
-                    <a class="pc-link" href="{{ url('/administration/penilaian') }}">Grading & Scores</a>
-                </li>
-                <li class="pc-item {{ Request::is('administration/test*') ? 'active' : '' }}">
-                    <a class="pc-link" href="{{ url('/administration/test') }}">Exams Management</a>
-                </li>
-                <li class="pc-item {{ Request::is('administration/modules*') ? 'active' : '' }}">
-                    <a class="pc-link" href="{{ url('/administration/modules') }}">Learning Modules</a>
-                </li>
-            </ul>
-        </li>
-
+        <li class="pc-item pc-caption"><label>Panel Guru</label></li>
+        <li class="pc-item"><a class="pc-link" href="{{ url('/master/school') }}">Sekolah Saya</a></li>
+        <li class="pc-item"><a class="pc-link" href="{{ url('/master/student') }}">Siswa Saya</a></li>
+        <li class="pc-item"><a class="pc-link" href="{{ url('/assesment') }}">Penilaian & Rapor</a></li>
     @elseif(Auth::user()->access_id == '3')
         <li class="pc-item pc-caption">
             <label>Student Area</label>
