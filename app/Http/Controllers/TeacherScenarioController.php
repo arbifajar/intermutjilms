@@ -46,6 +46,7 @@ class TeacherScenarioController extends Controller
             
             'bot_role' => $request->ai_role,      // ex: Barista
             'avatar_id' => $request->avatar_id,
+            'tts_speed_override' => $request->input('tts_speed_override'),
             
             // BERUBAH DI SINI: Ambil dari input form
             'user_role' => $request->user_role,   // ex: Customer
@@ -78,6 +79,7 @@ class TeacherScenarioController extends Controller
 
         $scenario->update([
             'avatar_id' => $request->avatar_id,
+            'tts_speed_override' => $request->input('tts_speed_override'),
             'title' => $request->title,
             'situation_description' => $request->situation_description,
             'max_turn' => $request->max_turn ?? 10,

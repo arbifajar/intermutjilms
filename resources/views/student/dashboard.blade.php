@@ -113,12 +113,12 @@
                                 <small class="text-muted">{{ Str::limit($subject->description, 50) }}</small>
                             </div>
                         </div>
-                        <a href="{{ url('/student/subject/' . $subject->id) }}" class="btn btn-sm btn-outline-secondary">View Modules</a>
+                        <a href="{{ route('student.subject') }}" class="btn btn-sm btn-outline-secondary">View Modules</a>
                     </div>
                     @endforeach
                 </div>
                 <div class="card-footer bg-white text-center py-2">
-                    <a href="{{ url('/student/my-learning') }}" class="text-decoration-none small fw-bold">View All Subjects</a>
+                    <a href="{{ route('student.subject') }}" class="text-decoration-none small fw-bold">View All Subjects</a>
                 </div>
             </div>
         </div>

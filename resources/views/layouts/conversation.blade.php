@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>@yield('title') | LMS Mutji</title></head>
+<body class="conversation-open">@yield('content')</body>
+</html>

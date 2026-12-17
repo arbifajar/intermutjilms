@@ -53,6 +53,11 @@ return [
         'api_key' => env('GROQ_API_KEY'),
     ],
 
+    'lmstudio' => [
+        'base_url' => env('LMSTUDIO_BASE_URL', 'https://ai.doorstudio.my.id/v1'),
+        'api_key' => env('LMSTUDIO_API_KEY'),
+    ],
+
     'google_tts' => [
         'api_key' => env('GOOGLE_TTS_API_KEY'),
     ],

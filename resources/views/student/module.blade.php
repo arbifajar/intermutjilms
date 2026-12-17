@@ -1,14 +1,14 @@
-@extends('index')
+@extends($module->content == 3 ? 'layouts.conversation' : 'index')
 @section('title', 'Student Module')
 @section('content')
+@if($module->content == 3)
+    @include('components.conversation')
+@else
 <div class="container py-4">
     <h4>{{ $module->title }}</h4>
     <p class="text-muted">{{ $module->subject->name }}</p>
     @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-    @if($module->content == 3)
-        @include('components.conversation')
-    @else
         <nav class="d-flex gap-2 flex-wrap mb-4" aria-label="Tahap pembelajaran">
             @foreach(['pre' => '1. Pretest', 'content' => '2. Materi', 'post' => '3. Posttest'] as $key => $label)
                 @if($key === 'pre' || ($key === 'content' && $preDone) || ($key === 'post' && $preDone && $contentDone))
@@ -66,7 +66,7 @@
             @endif
         @endif
         </div></div>
-    @endif
     <a href="{{ route('student.subject') }}" class="btn btn-outline-secondary mt-3">Kembali ke topik</a>
 </div>
+@endif
 @endsection

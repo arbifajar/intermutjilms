@@ -71,3 +71,469 @@
 @media (max-height: 500px) and (max-width: 767.98px) {
     .conversation-person, .conversation-context, .conversation-input-hint { display: none; }
 }
+
+/* Dedicated viewport layout, no LMS chrome. */
+html, body.conversation-open { margin: 0; height: 100%; overflow: hidden; }
+.conversation-room { position: fixed; top: var(--conversation-top, 0px); left: 0; width: 100%; height: var(--conversation-height, 100dvh); min-height: 0; border-radius: 0; grid-template-columns: minmax(240px, 30%) minmax(0, 1fr); }
+.conversation-chat-header, .conversation-controls { flex-shrink: 0; }
+.conversation-avatar { padding-top: max(12px, env(safe-area-inset-top)); }
+.conversation-composer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+#btn-mute, .conversation-replay-message { border: 0; background: #edf3f7; color: #174e62; border-radius: 8px; padding: 8px 12px; min-height: 40px; }
+.conversation-replay-message { display: block; margin-top: 8px; font-size: 12px !important; }
+#audio-status { color: #925108; font-size: 12px; }
+@media (max-width: 767.98px) { .conversation-avatar { padding: max(6px, env(safe-area-inset-top)) 12px 6px; max-height: 42%; overflow: auto; } .conversation-person img { width: 48px; height: 52px; flex-basis: 48px; } .conversation-heading h2 { font-size: 15px; } .conversation-controls { gap: 4px; } .conversation-room.keyboard-open .conversation-avatar { max-height: 48px; } }
+@media (max-height: 450px) { .conversation-input-hint { display: none; } }
+
+
+/* ==========================================
+   INTERACTIVE CONVERSATION V2 - HYBRID UI
+   ========================================== */
+
+.conversation-room {
+    grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
+    background: #edf3f7;
+}
+
+.conversation-avatar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: max(12px, env(safe-area-inset-top)) 18px 18px;
+    background: linear-gradient(155deg, #132f40, #23616b);
+}
+
+.conversation-topbar {
+    flex-shrink: 0;
+}
+
+.conversation-person {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 12px;
+    padding: 0;
+    text-align: left;
+}
+
+/* Large avatar stage */
+
+.conversation-stage {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-height: 180px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: radial-gradient(
+        ellipse at center,
+        #396879,
+        #142f40
+    );
+    border: 1px solid #ffffff20;
+}
+
+.conversation-person .conversation-stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center;
+    flex: none;
+}
+
+.conversation-stage-overlay {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    padding: 32px 14px 12px;
+    background: linear-gradient(
+        transparent,
+        rgba(8, 25, 36, .92)
+    );
+    pointer-events: none;
+}
+
+.conversation-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.conversation-identity strong {
+    font-size: 18px;
+    color: #fff;
+}
+
+.conversation-identity span {
+    font-size: 12px;
+    color: #c7dce5;
+    overflow-wrap: anywhere;
+}
+
+.conversation-expand {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #ffffff40;
+    border-radius: 10px;
+    background: #102b3bcc;
+    color: #fff;
+    font-size: 22px !important;
+}
+
+/* Activity indicator */
+
+.conversation-activity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #d8e8ef;
+}
+
+.conversation-wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 22px;
+}
+
+.conversation-wave i {
+    display: block;
+    width: 3px;
+    height: 5px;
+    border-radius: 3px;
+    background: #91a9b5;
+}
+
+.conversation-stage[data-state="speaking"]
+.conversation-wave i {
+    background: #6ee7b7;
+    animation: conversation-wave .7s ease-in-out infinite alternate;
+}
+
+.conversation-wave i:nth-child(2) {
+    animation-delay: .15s !important;
+}
+
+.conversation-wave i:nth-child(3) {
+    animation-delay: .3s !important;
+}
+
+.conversation-wave i:nth-child(4) {
+    animation-delay: .1s !important;
+}
+
+.conversation-wave i:nth-child(5) {
+    animation-delay: .25s !important;
+}
+
+@keyframes conversation-wave {
+    from { height: 4px; }
+    to { height: 20px; }
+}
+
+.conversation-stage[data-state="listening"] {
+    border-color: #6ee7b7;
+}
+
+.conversation-stage[data-state="thinking"] {
+    border-color: #f5b84b;
+}
+
+.conversation-stage[data-state="speaking"] {
+    border-color: #6ee7b7;
+}
+
+/* Scenario details */
+
+.conversation-heading {
+    flex: 0 0 auto;
+}
+
+.conversation-heading h2 {
+    margin: 0 0 4px;
+    font-size: clamp(15px, 1.7vw, 22px);
+    line-height: 1.3;
+}
+
+.conversation-heading p {
+    margin: 0;
+}
+
+.conversation-context {
+    flex-shrink: 0;
+}
+
+.conversation-context-body {
+    max-height: 120px;
+}
+
+/* Transcript and progress */
+
+.conversation-chat-header {
+    min-height: 48px;
+}
+
+.conversation-progress {
+    height: 4px;
+    flex: 0 0 4px;
+    background: #dce7ed;
+    overflow: hidden;
+}
+
+#conversation-progress-fill {
+    width: 0;
+    height: 100%;
+    background: #168a78;
+    transition: width .25s ease;
+}
+
+.conversation-message {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.conversation-message.user {
+    align-items: flex-end;
+}
+
+.conversation-message.system {
+    align-items: center;
+}
+
+.conversation-sender {
+    font-size: 11px;
+    color: #587083;
+    padding: 0 4px;
+}
+
+.conversation-bubble {
+    max-width: 88%;
+}
+
+.conversation-messages {
+    scrollbar-width: thin;
+}
+
+/* Composer */
+
+.conversation-controls {
+    gap: 6px;
+}
+
+.conversation-mic {
+    width: 52px !important;
+    height: 52px !important;
+    flex-basis: 52px !important;
+}
+
+.conversation-send {
+    width: 46px;
+    height: 46px;
+}
+
+/* Expanded avatar mode */
+
+.conversation-room.avatar-expanded .conversation-stage {
+    position: fixed;
+    top: var(--conversation-top, 0px);
+    left: 0;
+    width: 100%;
+    height: var(--conversation-height, 100dvh);
+    min-height: 0;
+    z-index: 1200;
+    border: 0;
+    border-radius: 0;
+}
+
+.conversation-room.avatar-expanded .conversation-expand {
+    top: max(16px, env(safe-area-inset-top));
+    right: 16px;
+}
+
+.conversation-room.avatar-expanded .conversation-stage-overlay {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+/* Mobile portrait */
+
+@media (max-width: 767.98px) {
+    .conversation-room {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .conversation-avatar {
+        flex: 0 0 auto;
+        gap: 6px;
+        max-height: 58%;
+        overflow-y: auto;
+        padding: max(4px, env(safe-area-inset-top)) 10px 8px;
+    }
+
+    .conversation-topbar {
+        min-height: 30px;
+    }
+
+    .conversation-back {
+        padding: 5px 0;
+    }
+
+    .conversation-person {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 0;
+    }
+
+    .conversation-stage {
+        flex: 0 0 auto;
+        height: clamp(
+            120px,
+            calc(var(--conversation-height, 100dvh) * .32),
+            340px
+        );
+        min-height: 0;
+        border-radius: 12px;
+    }
+
+    .conversation-person .conversation-stage img {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        flex: none;
+    }
+
+    .conversation-identity strong {
+        font-size: 15px;
+    }
+
+    .conversation-identity span {
+        font-size: 11px;
+    }
+
+    .conversation-heading h2 {
+        font-size: 13px;
+        max-height: 34px;
+        overflow: auto;
+    }
+
+    .conversation-heading p {
+        font-size: 11px;
+    }
+
+    .conversation-context summary {
+        padding: 6px 9px;
+        font-size: 11px;
+    }
+
+    .conversation-chat {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .conversation-chat-header {
+        min-height: 34px;
+        padding: 6px 12px;
+    }
+
+    .conversation-messages {
+        padding: 10px 12px;
+    }
+
+    .conversation-message {
+        margin-bottom: 10px;
+    }
+
+    .conversation-bubble {
+        max-width: 92%;
+        font-size: 14px;
+    }
+
+    .conversation-composer {
+        padding: 8px 10px
+            max(8px, env(safe-area-inset-bottom));
+    }
+
+    .conversation-controls {
+        margin-bottom: 6px;
+    }
+
+    /* Compact avatar while typing */
+
+    .conversation-room.keyboard-open .conversation-avatar {
+        max-height: none;
+        overflow: hidden;
+    }
+
+    .conversation-room.keyboard-open .conversation-person {
+        display: block;
+    }
+
+    .conversation-room.keyboard-open .conversation-stage {
+        height: 64px;
+    }
+
+    .conversation-room.keyboard-open .conversation-stage img {
+        object-position: left center;
+    }
+
+    .conversation-room.keyboard-open .conversation-stage-overlay {
+        padding: 6px 8px 6px 80px;
+        background: transparent;
+    }
+
+    .conversation-room.keyboard-open .conversation-heading,
+    .conversation-room.keyboard-open .conversation-context,
+    .conversation-room.keyboard-open .conversation-expand,
+    .conversation-room.keyboard-open .conversation-input-hint {
+        display: none;
+    }
+}
+
+/* Short screens and landscape */
+
+@media (max-height: 420px) and (max-width: 767.98px) {
+    .conversation-room:not(.avatar-expanded) .conversation-stage {
+        height: 60px;
+    }
+
+    .conversation-room:not(.avatar-expanded) .conversation-person {
+        display: block;
+    }
+
+    .conversation-room .conversation-heading,
+    .conversation-room .conversation-context,
+    .conversation-room .conversation-input-hint {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .conversation-wave i {
+        animation: none !important;
+    }
+
+    #conversation-progress-fill {
+        transition: none;
+    }
+}
+

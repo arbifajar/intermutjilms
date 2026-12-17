@@ -72,6 +72,7 @@ Route::middleware('auth')->group(function () {
         Route::prefix('avatar')->middleware('role:1')->group(function () {
             Route::get('/', [AvatarController::class, 'index'])->name('avatar.index');
             Route::get('/create', [AvatarController::class, 'create'])->name('avatar.create');
+            Route::post('/voice-preview', [AvatarController::class, 'previewVoice'])->middleware('throttle:10,1')->name('avatar.voice-preview');
             Route::post('/store', [AvatarController::class, 'store'])->name('avatar.store');
             Route::get('/edit/{id}', [AvatarController::class, 'edit'])->name('avatar.edit');
             Route::put('/update/{id}', [AvatarController::class, 'update'])->name('avatar.update');

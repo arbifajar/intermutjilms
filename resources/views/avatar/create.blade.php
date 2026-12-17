@@ -34,6 +34,7 @@
                         @error('gender') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
+                    @include('avatar.voice-settings')
                     <div class="col-12">
                         <label class="form-label fw-bold">Description</label>
                         <textarea name="description" class="form-control" rows="2" placeholder="Brief description of this character...">{{ old('description') }}</textarea>

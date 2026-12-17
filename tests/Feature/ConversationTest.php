@@ -191,3 +191,78 @@ test('public credential diagnostics have been removed', function () {
     $this->get('/debug-openai-env')->assertNotFound();
     $this->get('/test-gemini-models')->assertNotFound();
 });
+
+test('unavailable grading queue does not lose a completed conversation or trigger another AI call', function () {
+    config(['conversation.providers' => ['groq']]);
+    Http::fake(['*api.groq.com*' => Http::response(chatReply('Goodbye! CONVERSATION_END'))]);
+    \Illuminate\Support\Facades\Bus::shouldReceive('dispatch')->once()->andThrow(new RuntimeException('Queue unavailable'));
+    $payload = chatPayload();
+    $this->postJson('/conversation/send/'.$this->sessionId, $payload)->assertOk()->assertJsonPath('is_completed', true);
+    $this->assertDatabaseHas('conversation_sessions', ['id' => $this->sessionId, 'status' => 'completed', 'assessment_status' => 'needs_review']);
+    $this->postJson('/conversation/send/'.$this->sessionId, $payload)->assertOk();
+    Http::assertSentCount(1);
+});
+
+test('LM Studio supports a server without an API token and uses its documented payload', function () {
+    config(['conversation.providers' => ['lmstudio'], 'services.lmstudio.base_url' => 'https://local-model.test/v1/',
+        'services.lmstudio.api_key' => null, 'conversation.models.lmstudio' => 'school-model']);
+    Http::fake(['https://local-model.test/v1/chat/completions' => Http::response(chatReply('What size would you like?'))]);
+    $this->postJson('/conversation/send/'.$this->sessionId, chatPayload())->assertOk()->assertJsonPath('reply_text', 'What size would you like?');
+    Http::assertSent(fn ($request) => $request->url() === 'https://local-model.test/v1/chat/completions'
+        && $request['model'] === 'school-model' && $request['max_tokens'] === 300 && $request['stream'] === false
+        && ! isset($request['max_completion_tokens']) && ! isset($request['reasoning_effort']) && ! $request->hasHeader('Authorization'));
+});
+
+test('LM Studio can authenticate and replay without a second inference', function () {
+    config(['conversation.providers' => ['lmstudio'], 'services.lmstudio.base_url' => 'https://local-model.test/v1',
+        'services.lmstudio.api_key' => 'test-local-token', 'conversation.models.lmstudio' => 'school-model']);
+    Http::fake(['https://local-model.test/*' => Http::response(chatReply())]);
+    $payload = chatPayload();
+    $this->postJson('/conversation/send/'.$this->sessionId, $payload)->assertOk();
+    $this->postJson('/conversation/send/'.$this->sessionId, $payload)->assertOk();
+    Http::assertSentCount(1);
+    Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer test-local-token'));
+});
+
+test('LM Studio failure falls back and its cooldown is scoped to the configured endpoint', function () {
+    config(['conversation.providers' => ['lmstudio', 'groq'], 'services.lmstudio.base_url' => 'https://local-model.test/v1',
+        'services.lmstudio.api_key' => null, 'conversation.models.lmstudio' => 'school-model']);
+    Http::fake(['https://local-model.test/*' => Http::response([], 503),
+        'https://replacement.test/*' => Http::response(chatReply()), '*api.groq.com*' => Http::response(chatReply())]);
+    $ai = app(ConversationAi::class);
+    $messages = [['role' => 'user', 'content' => 'Hello']];
+    $ai->generate($messages, $this->sessionId);
+    $ai->generate($messages, $this->sessionId);
+    config(['services.lmstudio.base_url' => 'https://replacement.test/v1']);
+    $ai->generate($messages, $this->sessionId);
+    Http::assertSentCount(4);
+    expect(Http::recorded(fn ($request) => str_contains($request->url(), 'local-model.test')))->toHaveCount(1);
+    expect(Http::recorded(fn ($request) => str_contains($request->url(), 'replacement.test')))->toHaveCount(1);
+});
+
+test('invalid local endpoint is skipped and a token alone does not configure a model', function () {
+    config(['conversation.providers' => ['lmstudio', 'groq'], 'services.lmstudio.base_url' => 'file:///etc/passwd',
+        'services.lmstudio.api_key' => 'test', 'conversation.models.lmstudio' => 'school-model']);
+    Http::fake(['*api.groq.com*' => Http::response(chatReply())]);
+    $this->postJson('/conversation/send/'.$this->sessionId, chatPayload())->assertOk();
+    Http::assertSentCount(1);
+    config(['services.lmstudio.base_url' => 'https://local-model.test/v1', 'conversation.models.lmstudio' => '']);
+    expect(app(ConversationAi::class)->isConfigured('lmstudio'))->toBeFalse();
+});
+
+test('shared AI time budget stops fallback after the deadline', function () {
+    config(['conversation.providers' => ['lmstudio', 'groq'], 'services.lmstudio.base_url' => 'https://local-model.test/v1',
+        'services.lmstudio.api_key' => null, 'conversation.models.lmstudio' => 'school-model', 'conversation.request_budget' => 1]);
+    Http::fake(['https://local-model.test/*' => function () { usleep(1100000); return Http::response([], 503); }]);
+    $this->postJson('/conversation/send/'.$this->sessionId, chatPayload())->assertStatus(503);
+    Http::assertSentCount(1);
+    $this->assertDatabaseCount('conversation_messages', 1);
+});
+
+test('configuration check accepts an unauthenticated local server and probes only that provider', function () {
+    config(['conversation.providers' => ['lmstudio'], 'services.lmstudio.base_url' => 'https://local-model.test/v1',
+        'services.lmstudio.api_key' => null, 'conversation.models.lmstudio' => 'school-model']);
+    Http::fake(['https://local-model.test/*' => Http::response(chatReply('OK'))]);
+    $this->artisan('conversation:check', ['--probe' => true])->assertSuccessful();
+    Http::assertSentCount(1);
+});

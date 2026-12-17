@@ -30,6 +30,7 @@
                         </select>
                     </div>
 
+                    @include('avatar.voice-settings')
                     <div class="col-12">
                         <label class="form-label fw-bold">Description</label>
                         <textarea name="description" class="form-control" rows="2">{{ old('description', $avatar->description) }}</textarea>

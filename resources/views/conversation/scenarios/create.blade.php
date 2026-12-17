@@ -41,6 +41,9 @@
             <form action="{{ url('/master/conversation/scenario/store') }}" method="POST">
                 @csrf
                 <input type="hidden" name="module_id" value="{{$module->id}}">
+                <div class="mb-3"><label class="form-label">Speaking speed override (optional)</label>
+                <input class="form-control" type="number" name="tts_speed_override" min="0.7" max="1.3" step="0.05" value="{{ old('tts_speed_override', $scenario->tts_speed_override ?? '') }}" placeholder="Inherit avatar speed">
+                @error('tts_speed_override') <div class="text-danger">{{ $message }}</div> @enderror</div>
 
                 {{-- SECTION 1: BASIC INFO --}}
                 <h5 class="fw-bold text-primary mb-3">1. Basic Information</h5>

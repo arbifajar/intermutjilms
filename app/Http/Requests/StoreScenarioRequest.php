@@ -19,6 +19,7 @@ class StoreScenarioRequest extends FormRequest
             'avatar_id' => ['required', 'integer', Rule::exists('avatars', 'id')->whereNull('deleted_at')],
             'title' => 'required|string|max:255',
             'situation_description' => 'required|string|min:10|max:1500',
+            'tts_speed_override' => 'nullable|numeric|min:0.7|max:1.3',
             'max_turn' => 'nullable|integer|min:1|max:50',
             'difficulty_level' => 'required|in:beginner,intermediate,advanced',
             'ai_role' => 'required|string|max:100',
